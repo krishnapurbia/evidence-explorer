@@ -12,6 +12,8 @@ npm start
 
 Open http://127.0.0.1:4173. Run `npm run check` to validate the exported examples and assets.
 
+For interaction checks, run `npm ci` and `node scripts/check-ui.mjs`. These validate the rendered DOM and interactions; they do not replace visual browser QA.
+
 ## What works
 
 - Six searchable recorded development examples
