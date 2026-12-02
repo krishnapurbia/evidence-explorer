@@ -1,0 +1,1113 @@
+{
+  "examples": [
+    {
+      "id": "2hop__775084_76347",
+      "question": "What subgenre of blues is associated with the performer of Rollin' Stone: The Golden Anniversary Collection?",
+      "answer": "Chicago blues",
+      "reference": "Chicago blues",
+      "searches": 3,
+      "modelCalls": 4,
+      "baseline": {
+        "answer": "Chicago blues",
+        "searches": 1,
+        "modelCalls": 1
+      },
+      "steps": [
+        {
+          "query": "Rollin' Stone: The Golden Anniversary Collection performer subgenre",
+          "documents": [
+            {
+              "id": "P088435",
+              "title": "Rollin' Stone: The Golden Anniversary Collection"
+            },
+            {
+              "id": "P057369",
+              "title": "Killing Car"
+            },
+            {
+              "id": "P100314",
+              "title": "The 50th Anniversary Collection 1964"
+            },
+            {
+              "id": "P088436",
+              "title": "Rollin' and Tumblin'"
+            },
+            {
+              "id": "P042420",
+              "title": "Halo: The Master Chief Collection"
+            },
+            {
+              "id": "P101118",
+              "title": "The Chronic"
+            },
+            {
+              "id": "P056566",
+              "title": "Kathmandu"
+            },
+            {
+              "id": "P073407",
+              "title": "Names of Myanmar"
+            },
+            {
+              "id": "P108334",
+              "title": "Twist and Shout"
+            },
+            {
+              "id": "P071696",
+              "title": "Moscow Cinema"
+            }
+          ]
+        },
+        {
+          "query": "Muddy Waters subgenre of blues",
+          "documents": [
+            {
+              "id": "P104001",
+              "title": "The Real Folk Blues (Muddy Waters album)"
+            },
+            {
+              "id": "P072356",
+              "title": "Muddy Waters"
+            },
+            {
+              "id": "P072357",
+              "title": "Muddy Waters discography"
+            },
+            {
+              "id": "P107839",
+              "title": "Trouble No More (song)"
+            },
+            {
+              "id": "P047717",
+              "title": "I'm Ready (blues song)"
+            },
+            {
+              "id": "P088435",
+              "title": "Rollin' Stone: The Golden Anniversary Collection"
+            },
+            {
+              "id": "P112459",
+              "title": "Walkin' Blues"
+            },
+            {
+              "id": "P088436",
+              "title": "Rollin' and Tumblin'"
+            },
+            {
+              "id": "P057500",
+              "title": "King Bee (album)"
+            },
+            {
+              "id": "P042869",
+              "title": "Hard Again"
+            }
+          ]
+        },
+        {
+          "query": "What subgenre of blues is associated with the performer of Rollin' Stone: The Golden Anniversary Collection?",
+          "documents": [
+            {
+              "id": "P088435",
+              "title": "Rollin' Stone: The Golden Anniversary Collection"
+            },
+            {
+              "id": "P088436",
+              "title": "Rollin' and Tumblin'"
+            },
+            {
+              "id": "P072357",
+              "title": "Muddy Waters discography"
+            },
+            {
+              "id": "P079696",
+              "title": "Parisienne Walkways: The Blues Collection"
+            },
+            {
+              "id": "P057369",
+              "title": "Killing Car"
+            },
+            {
+              "id": "P100314",
+              "title": "The 50th Anniversary Collection 1964"
+            },
+            {
+              "id": "P014870",
+              "title": "Blues"
+            },
+            {
+              "id": "P095395",
+              "title": "Soul music"
+            },
+            {
+              "id": "P027731",
+              "title": "Dinah Sings Bessie Smith"
+            },
+            {
+              "id": "P016008",
+              "title": "Brewer Phillips"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "P072356",
+          "title": "Muddy Waters",
+          "url": "https://en.wikipedia.org/wiki/Muddy_Waters"
+        },
+        {
+          "id": "P088435",
+          "title": "Rollin' Stone: The Golden Anniversary Collection",
+          "url": "https://en.wikipedia.org/wiki/Rollin'_Stone%3A_The_Golden_Anniversary_Collection"
+        }
+      ]
+    },
+    {
+      "id": "2hop__787940_83984",
+      "question": "What movie stars Morgan Freeman, Robert De Niro and the producer of The Jewel of the Nile?",
+      "answer": "Last Vegas",
+      "reference": "Last Vegas",
+      "searches": 3,
+      "modelCalls": 4,
+      "baseline": {
+        "answer": "Last Vegas",
+        "searches": 1,
+        "modelCalls": 1
+      },
+      "steps": [
+        {
+          "query": "producer of The Jewel of the Nile",
+          "documents": [
+            {
+              "id": "P102592",
+              "title": "The Jewel of the Nile"
+            },
+            {
+              "id": "P052695",
+              "title": "Jewel Akens"
+            },
+            {
+              "id": "P064245",
+              "title": "Love Zone"
+            },
+            {
+              "id": "P075778",
+              "title": "Nile"
+            },
+            {
+              "id": "P035086",
+              "title": "Flooding of the Nile"
+            },
+            {
+              "id": "P052696",
+              "title": "Jewel Lake Provincial Park"
+            },
+            {
+              "id": "P047679",
+              "title": "I'm Coming Out"
+            },
+            {
+              "id": "P103969",
+              "title": "The Quest Trio"
+            },
+            {
+              "id": "P105855",
+              "title": "Thomas Troelsen"
+            },
+            {
+              "id": "P094762",
+              "title": "Sobat River"
+            }
+          ]
+        },
+        {
+          "query": "Which movie stars Morgan Freeman, Robert De Niro, and Michael Douglas?",
+          "documents": [
+            {
+              "id": "P059694",
+              "title": "Last Vegas"
+            },
+            {
+              "id": "P102556",
+              "title": "The Irishman"
+            },
+            {
+              "id": "P103351",
+              "title": "The Mission (1986 film)"
+            },
+            {
+              "id": "P102059",
+              "title": "The Godfather Part II"
+            },
+            {
+              "id": "P102820",
+              "title": "The Last Tycoon (1976 film)"
+            },
+            {
+              "id": "P078195",
+              "title": "Operation Righteous Cowboy Lightning"
+            },
+            {
+              "id": "P086173",
+              "title": "Red (film series)"
+            },
+            {
+              "id": "P102107",
+              "title": "The Good Shepherd (film)"
+            },
+            {
+              "id": "P093809",
+              "title": "Silver Linings Playbook"
+            },
+            {
+              "id": "P111533",
+              "title": "Vito Corleone"
+            }
+          ]
+        },
+        {
+          "query": "What movie stars Morgan Freeman, Robert De Niro and the producer of The Jewel of the Nile?",
+          "documents": [
+            {
+              "id": "P059694",
+              "title": "Last Vegas"
+            },
+            {
+              "id": "P102592",
+              "title": "The Jewel of the Nile"
+            },
+            {
+              "id": "P078195",
+              "title": "Operation Righteous Cowboy Lightning"
+            },
+            {
+              "id": "P102556",
+              "title": "The Irishman"
+            },
+            {
+              "id": "P103351",
+              "title": "The Mission (1986 film)"
+            },
+            {
+              "id": "P102820",
+              "title": "The Last Tycoon (1976 film)"
+            },
+            {
+              "id": "P043566",
+              "title": "Heather Morgan"
+            },
+            {
+              "id": "P086173",
+              "title": "Red (film series)"
+            },
+            {
+              "id": "P102107",
+              "title": "The Good Shepherd (film)"
+            },
+            {
+              "id": "P093809",
+              "title": "Silver Linings Playbook"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "P059694",
+          "title": "Last Vegas",
+          "url": "https://en.wikipedia.org/wiki/Last_Vegas"
+        },
+        {
+          "id": "P075778",
+          "title": "Nile",
+          "url": "https://en.wikipedia.org/wiki/Nile"
+        },
+        {
+          "id": "P102592",
+          "title": "The Jewel of the Nile",
+          "url": "https://en.wikipedia.org/wiki/The_Jewel_of_the_Nile"
+        }
+      ]
+    },
+    {
+      "id": "2hop__108140_306274",
+      "question": "Who is the sibling of the artist who painted the Portrait of Baudouin de Lannoy?",
+      "answer": "Hubert Van Eyck",
+      "reference": "Hubert Van Eyck",
+      "searches": 3,
+      "modelCalls": 4,
+      "baseline": {
+        "answer": "Jan van Eyck",
+        "searches": 1,
+        "modelCalls": 1
+      },
+      "steps": [
+        {
+          "query": "artist who painted the Portrait of Baudouin de Lannoy",
+          "documents": [
+            {
+              "id": "P082977",
+              "title": "Portrait of Baudouin de Lannoy"
+            },
+            {
+              "id": "P092279",
+              "title": "Self-Portrait with Halo and Snake"
+            },
+            {
+              "id": "P010427",
+              "title": "Autoportrait (Tamara in a Green Bugatti)"
+            },
+            {
+              "id": "P082990",
+              "title": "Portrait of Dr. Gachet"
+            },
+            {
+              "id": "P083017",
+              "title": "Portrait of Mlle Rachel"
+            },
+            {
+              "id": "P082971",
+              "title": "Portrait Miniature of Margaret Roper"
+            },
+            {
+              "id": "P083020",
+              "title": "Portrait of Pablo de Valladolid"
+            },
+            {
+              "id": "P083033",
+              "title": "Portrait of Vincenzo Anastagi"
+            },
+            {
+              "id": "P063985",
+              "title": "Louis De Lannoy"
+            },
+            {
+              "id": "P017171",
+              "title": "Bust of Francesco Barberini"
+            }
+          ]
+        },
+        {
+          "query": "sibling of Jan van Eyck",
+          "documents": [
+            {
+              "id": "P102638",
+              "title": "The Just Judges"
+            },
+            {
+              "id": "P083014",
+              "title": "Portrait of Margaret van Eyck"
+            },
+            {
+              "id": "P083005",
+              "title": "Portrait of Jan de Leeuw"
+            },
+            {
+              "id": "P007957",
+              "title": "Annunciation (van Eyck, Washington)"
+            },
+            {
+              "id": "P082977",
+              "title": "Portrait of Baudouin de Lannoy"
+            },
+            {
+              "id": "P077320",
+              "title": "Oil paint"
+            },
+            {
+              "id": "P082982",
+              "title": "Portrait of Cardinal Niccolò Albergati"
+            },
+            {
+              "id": "P111421",
+              "title": "Virgin and Child with Canon van der Paele"
+            },
+            {
+              "id": "P083040",
+              "title": "Portrait of a Man with a Blue Chaperon"
+            },
+            {
+              "id": "P059726",
+              "title": "Late Middle Ages"
+            }
+          ]
+        },
+        {
+          "query": "Who is the sibling of the artist who painted the Portrait of Baudouin de Lannoy?",
+          "documents": [
+            {
+              "id": "P082977",
+              "title": "Portrait of Baudouin de Lannoy"
+            },
+            {
+              "id": "P092279",
+              "title": "Self-Portrait with Halo and Snake"
+            },
+            {
+              "id": "P010427",
+              "title": "Autoportrait (Tamara in a Green Bugatti)"
+            },
+            {
+              "id": "P082990",
+              "title": "Portrait of Dr. Gachet"
+            },
+            {
+              "id": "P083017",
+              "title": "Portrait of Mlle Rachel"
+            },
+            {
+              "id": "P082971",
+              "title": "Portrait Miniature of Margaret Roper"
+            },
+            {
+              "id": "P083020",
+              "title": "Portrait of Pablo de Valladolid"
+            },
+            {
+              "id": "P083033",
+              "title": "Portrait of Vincenzo Anastagi"
+            },
+            {
+              "id": "P063985",
+              "title": "Louis De Lannoy"
+            },
+            {
+              "id": "P017171",
+              "title": "Bust of Francesco Barberini"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "P102638",
+          "title": "The Just Judges",
+          "url": "https://en.wikipedia.org/wiki/The_Just_Judges"
+        },
+        {
+          "id": "P082977",
+          "title": "Portrait of Baudouin de Lannoy",
+          "url": "https://en.wikipedia.org/wiki/Portrait_of_Baudouin_de_Lannoy"
+        }
+      ]
+    },
+    {
+      "id": "2hop__75274_727337",
+      "question": "What is the headquarters of the organization whose name is the full form of ISO?",
+      "answer": "Geneva",
+      "reference": "Geneva",
+      "searches": 5,
+      "modelCalls": 6,
+      "baseline": {
+        "answer": "",
+        "searches": 1,
+        "modelCalls": 1
+      },
+      "steps": [
+        {
+          "query": "full form of ISO",
+          "documents": [
+            {
+              "id": "P048067",
+              "title": "ISO 9000"
+            },
+            {
+              "id": "P047990",
+              "title": "ISO 20121"
+            },
+            {
+              "id": "P000075",
+              "title": ".NET Framework"
+            },
+            {
+              "id": "P117115",
+              "title": "Zhou Youguang"
+            },
+            {
+              "id": "P048037",
+              "title": "ISO 3166-2:GB"
+            },
+            {
+              "id": "P048071",
+              "title": "ISO 965"
+            },
+            {
+              "id": "P048006",
+              "title": "ISO 3166-2:AT"
+            },
+            {
+              "id": "P048010",
+              "title": "ISO 3166-2:BE"
+            },
+            {
+              "id": "P048019",
+              "title": "ISO 3166-2:BY"
+            },
+            {
+              "id": "P048049",
+              "title": "ISO 3166-2:IN"
+            }
+          ]
+        },
+        {
+          "query": "headquarters of International Organization for Standardization",
+          "documents": [
+            {
+              "id": "P049583",
+              "title": "International Organization for Standardization"
+            },
+            {
+              "id": "P089513",
+              "title": "Russian language"
+            },
+            {
+              "id": "P098579",
+              "title": "Switzerland"
+            },
+            {
+              "id": "P047988",
+              "title": "ISO 10006"
+            },
+            {
+              "id": "P047987",
+              "title": "ISO 1000"
+            },
+            {
+              "id": "P048062",
+              "title": "ISO 3307"
+            },
+            {
+              "id": "P048065",
+              "title": "ISO 5776"
+            },
+            {
+              "id": "P047992",
+              "title": "ISO 22000"
+            },
+            {
+              "id": "P048072",
+              "title": "ISO 9660"
+            },
+            {
+              "id": "P047990",
+              "title": "ISO 20121"
+            }
+          ]
+        },
+        {
+          "query": "International Organization for Standardization What is the headquarters of the organization whose name is the full form of ISO?",
+          "documents": [
+            {
+              "id": "P047990",
+              "title": "ISO 20121"
+            },
+            {
+              "id": "P049583",
+              "title": "International Organization for Standardization"
+            },
+            {
+              "id": "P047996",
+              "title": "ISO 3166"
+            },
+            {
+              "id": "P047999",
+              "title": "ISO 3166-2"
+            },
+            {
+              "id": "P047997",
+              "title": "ISO 3166-1"
+            },
+            {
+              "id": "P048062",
+              "title": "ISO 3307"
+            },
+            {
+              "id": "P047991",
+              "title": "ISO 21500"
+            },
+            {
+              "id": "P047987",
+              "title": "ISO 1000"
+            },
+            {
+              "id": "P047992",
+              "title": "ISO 22000"
+            },
+            {
+              "id": "P047988",
+              "title": "ISO 10006"
+            }
+          ]
+        },
+        {
+          "query": "ISO 20121 What is the headquarters of the organization whose name is the full form of ISO?",
+          "documents": [
+            {
+              "id": "P047990",
+              "title": "ISO 20121"
+            },
+            {
+              "id": "P047999",
+              "title": "ISO 3166-2"
+            },
+            {
+              "id": "P047997",
+              "title": "ISO 3166-1"
+            },
+            {
+              "id": "P047996",
+              "title": "ISO 3166"
+            },
+            {
+              "id": "P047991",
+              "title": "ISO 21500"
+            },
+            {
+              "id": "P048071",
+              "title": "ISO 965"
+            },
+            {
+              "id": "P048006",
+              "title": "ISO 3166-2:AT"
+            },
+            {
+              "id": "P048010",
+              "title": "ISO 3166-2:BE"
+            },
+            {
+              "id": "P048019",
+              "title": "ISO 3166-2:BY"
+            },
+            {
+              "id": "P048049",
+              "title": "ISO 3166-2:IN"
+            }
+          ]
+        },
+        {
+          "query": "What is the headquarters of the organization whose name is the full form of ISO?",
+          "documents": [
+            {
+              "id": "P047990",
+              "title": "ISO 20121"
+            },
+            {
+              "id": "P047999",
+              "title": "ISO 3166-2"
+            },
+            {
+              "id": "P047997",
+              "title": "ISO 3166-1"
+            },
+            {
+              "id": "P047996",
+              "title": "ISO 3166"
+            },
+            {
+              "id": "P047991",
+              "title": "ISO 21500"
+            },
+            {
+              "id": "P048071",
+              "title": "ISO 965"
+            },
+            {
+              "id": "P048006",
+              "title": "ISO 3166-2:AT"
+            },
+            {
+              "id": "P048010",
+              "title": "ISO 3166-2:BE"
+            },
+            {
+              "id": "P048019",
+              "title": "ISO 3166-2:BY"
+            },
+            {
+              "id": "P048049",
+              "title": "ISO 3166-2:IN"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "P047990",
+          "title": "ISO 20121",
+          "url": "https://en.wikipedia.org/wiki/ISO_20121"
+        },
+        {
+          "id": "P047996",
+          "title": "ISO 3166",
+          "url": "https://en.wikipedia.org/wiki/ISO_3166"
+        }
+      ]
+    },
+    {
+      "id": "2hop__750701_529125",
+      "question": "What is the seat of the county where Sheep Ranch is located?",
+      "answer": "San Andreas",
+      "reference": "San Andreas",
+      "searches": 3,
+      "modelCalls": 4,
+      "baseline": {
+        "answer": "Calaveras County",
+        "searches": 1,
+        "modelCalls": 1
+      },
+      "steps": [
+        {
+          "query": "county contains Sheep Ranch",
+          "documents": [
+            {
+              "id": "P093144",
+              "title": "Sheep Ranch, California"
+            },
+            {
+              "id": "P028170",
+              "title": "Dog Cry Ranch"
+            },
+            {
+              "id": "P052106",
+              "title": "Jean-Baptiste Dutrou-Bornier"
+            },
+            {
+              "id": "P070071",
+              "title": "Millers Ranch, Butte County, California"
+            },
+            {
+              "id": "P026020",
+              "title": "David L. Shirk Ranch"
+            },
+            {
+              "id": "P051248",
+              "title": "James Cant Ranch Historic District"
+            },
+            {
+              "id": "P037163",
+              "title": "Fur Peace Ranch"
+            },
+            {
+              "id": "P016136",
+              "title": "Brigden Ranch, Pasadena, California"
+            },
+            {
+              "id": "P085736",
+              "title": "Ranch to Market Road 1837"
+            },
+            {
+              "id": "P081479",
+              "title": "Phillips Flying Ranch Airport"
+            }
+          ]
+        },
+        {
+          "query": "seat of Calaveras County",
+          "documents": [
+            {
+              "id": "P017726",
+              "title": "Calaveras County Airport"
+            },
+            {
+              "id": "P017727",
+              "title": "Calaveras County Courthouse"
+            },
+            {
+              "id": "P085740",
+              "title": "Rancho Calaveras, California"
+            },
+            {
+              "id": "P010487",
+              "title": "Avery, California"
+            },
+            {
+              "id": "P099269",
+              "title": "Tamarack, California"
+            },
+            {
+              "id": "P041330",
+              "title": "Grizzly Ridge, California"
+            },
+            {
+              "id": "P042513",
+              "title": "Hams, California"
+            },
+            {
+              "id": "P049026",
+              "title": "Indian Creek, California"
+            },
+            {
+              "id": "P072112",
+              "title": "Mountain Retreat, California"
+            },
+            {
+              "id": "P082702",
+              "title": "Ponderosa Park, California"
+            }
+          ]
+        },
+        {
+          "query": "What is the seat of the county where Sheep Ranch is located?",
+          "documents": [
+            {
+              "id": "P093144",
+              "title": "Sheep Ranch, California"
+            },
+            {
+              "id": "P028170",
+              "title": "Dog Cry Ranch"
+            },
+            {
+              "id": "P070071",
+              "title": "Millers Ranch, Butte County, California"
+            },
+            {
+              "id": "P026020",
+              "title": "David L. Shirk Ranch"
+            },
+            {
+              "id": "P081479",
+              "title": "Phillips Flying Ranch Airport"
+            },
+            {
+              "id": "P037163",
+              "title": "Fur Peace Ranch"
+            },
+            {
+              "id": "P051248",
+              "title": "James Cant Ranch Historic District"
+            },
+            {
+              "id": "P085736",
+              "title": "Ranch to Market Road 1837"
+            },
+            {
+              "id": "P091781",
+              "title": "Scott County Courthouse (Kentucky)"
+            },
+            {
+              "id": "P052106",
+              "title": "Jean-Baptiste Dutrou-Bornier"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "P017726",
+          "title": "Calaveras County Airport",
+          "url": "https://en.wikipedia.org/wiki/Calaveras_County_Airport"
+        },
+        {
+          "id": "P093144",
+          "title": "Sheep Ranch, California",
+          "url": "https://en.wikipedia.org/wiki/Sheep_Ranch%2C_California"
+        },
+        {
+          "id": "P017727",
+          "title": "Calaveras County Courthouse",
+          "url": "https://en.wikipedia.org/wiki/Calaveras_County_Courthouse"
+        }
+      ]
+    },
+    {
+      "id": "2hop__845898_84477",
+      "question": "When did the operator of SS Zealandic go out of business?",
+      "answer": "1934",
+      "reference": "1934",
+      "searches": 3,
+      "modelCalls": 4,
+      "baseline": {
+        "answer": "Not specified in the passages",
+        "searches": 1,
+        "modelCalls": 1
+      },
+      "steps": [
+        {
+          "query": "operator of SS Zealandic",
+          "documents": [
+            {
+              "id": "P089867",
+              "title": "SS Zealandic (1911)"
+            },
+            {
+              "id": "P089869",
+              "title": "SS.11"
+            },
+            {
+              "id": "P056331",
+              "title": "Karl Pfeffer-Wildenbruch"
+            },
+            {
+              "id": "P089843",
+              "title": "SS Heraklion"
+            },
+            {
+              "id": "P002511",
+              "title": "7th SS Volunteer Mountain Division Prinz Eugen"
+            },
+            {
+              "id": "P002169",
+              "title": "23rd Waffen Mountain Division of the SS Kama (2nd Croatian)"
+            },
+            {
+              "id": "P020675",
+              "title": "Chevrolet Impala"
+            },
+            {
+              "id": "P089847",
+              "title": "SS Keno"
+            },
+            {
+              "id": "P078560",
+              "title": "Otto Binge"
+            },
+            {
+              "id": "P006546",
+              "title": "Ambrosini SS.4"
+            }
+          ]
+        },
+        {
+          "query": "when did White Star Line go out of business?",
+          "documents": [
+            {
+              "id": "P114061",
+              "title": "White Star Line"
+            },
+            {
+              "id": "P077121",
+              "title": "Oceanic (unfinished ship)"
+            },
+            {
+              "id": "P089841",
+              "title": "SS Gothic (1893)"
+            },
+            {
+              "id": "P089050",
+              "title": "Royal Mail Steam Packet Company"
+            },
+            {
+              "id": "P089851",
+              "title": "SS Megantic"
+            },
+            {
+              "id": "P089838",
+              "title": "SS Cymric"
+            },
+            {
+              "id": "P008766",
+              "title": "Are We Done Yet?"
+            },
+            {
+              "id": "P030464",
+              "title": "Edward Smith (sea captain)"
+            },
+            {
+              "id": "P089833",
+              "title": "SS Baltic (1871)"
+            },
+            {
+              "id": "P085182",
+              "title": "RMS Oceanic (1870)"
+            }
+          ]
+        },
+        {
+          "query": "When did the operator of SS Zealandic go out of business?",
+          "documents": [
+            {
+              "id": "P089867",
+              "title": "SS Zealandic (1911)"
+            },
+            {
+              "id": "P008766",
+              "title": "Are We Done Yet?"
+            },
+            {
+              "id": "P112340",
+              "title": "Waffen Grenadier Regiment of the SS (1st Romanian)"
+            },
+            {
+              "id": "P077895",
+              "title": "Once Upon a Time (season 1)"
+            },
+            {
+              "id": "P113908",
+              "title": "When the Lights Go Out"
+            },
+            {
+              "id": "P113909",
+              "title": "When the Lights Go Out"
+            },
+            {
+              "id": "P026799",
+              "title": "Dell"
+            },
+            {
+              "id": "P096312",
+              "title": "Squeeze (Squeeze album)"
+            },
+            {
+              "id": "P002169",
+              "title": "23rd Waffen Mountain Division of the SS Kama (2nd Croatian)"
+            },
+            {
+              "id": "P026811",
+              "title": "Dell"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "P114061",
+          "title": "White Star Line",
+          "url": "https://en.wikipedia.org/wiki/White_Star_Line"
+        },
+        {
+          "id": "P089867",
+          "title": "SS Zealandic (1911)",
+          "url": "https://en.wikipedia.org/wiki/SS_Zealandic_(1911)"
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "n": 300,
+    "S": 0.555369,
+    "answer_f1": 0.544795,
+    "answer_em": 0.44,
+    "evidence_f1": 0.597667,
+    "mean_search_calls": 3.44,
+    "mean_llm_calls": 4.533,
+    "status_counts": {
+      "ok": 300
+    },
+    "complete": true,
+    "expected_n": 300,
+    "agent_sha256": "7f1e180ae9bc0877af0c3400ec9c526febec1ea39bd247e2a7b4ff95437b7de6",
+    "source_run": "runs/v63_confirmation_full_cached",
+    "source_predictions_sha256": "220896fb4010be7afbf174c142d6c464a16cc84225e5714fa69433b2bda288e6",
+    "source_traces_sha256": "a4da0076e076a8b13b71920a480aff8560c8009b2e574466805973b815cf4d50",
+    "closed_cached_replay": true,
+    "eligible_as_fresh_seed": false,
+    "provenance": "Development-motivated structural answer-format cleanup on reused public dev; no new accuracy/latency measurement or hidden-test qualification. Source elapsed inherited; cached outputs cannot seed fresh runs."
+  },
+  "baselineMetrics": {
+    "n": 300,
+    "S": 0.207747,
+    "answer_f1": 0.1801,
+    "answer_em": 0.113333,
+    "evidence_f1": 0.318333,
+    "mean_search_calls": 1,
+    "mean_llm_calls": 1,
+    "status_counts": {
+      "ok": 261,
+      "crash": 39
+    },
+    "agent": "baseline.py",
+    "mock_llm": false,
+    "seconds": 33.5
+  }
+}
