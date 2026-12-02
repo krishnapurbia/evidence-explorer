@@ -1,0 +1,43 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {parseHTML} from 'linkedom';
+const dir=new URL('../docs/',import.meta.url);
+const fixtures=JSON.parse(fs.readFileSync(new URL('enterprise.json',dir),'utf8'));
+const script=fs.readFileSync(new URL('live.js',dir),'utf8').replace(/export\s*\{\s*\};?\s*$/,'');
+const settle=()=>new Promise(resolve=>setTimeout(resolve,25));
+async function setup(connected){
+ const {window}=parseHTML(fs.readFileSync(new URL('live.html',dir),'utf8'));
+ const fetch=async(url)=>{
+  if(url==='enterprise.json')return{ok:true,json:async()=>fixtures};
+  if(url.endsWith('/api/health'))return{ok:true,json:async()=>({model_ready:true,course_ready:true,enterprise_ready:true,authentication_required:false})};
+  if(url.includes('/api/enterprise/investigate/'))return{ok:true,json:async()=>fixtures[url.split('/').at(-1)]};
+  if(url.endsWith('/api/search'))return{ok:true,json:async()=>({elapsed_ms:4,documents:[{id:'DOC-1',title:'<img src=x onerror=bad()>',text:'Evidence <script>bad()</script>',score:2}]})};
+  if(url.endsWith('/api/ask'))return{ok:true,json:async()=>({answer:'80',status:'answer_with_citations',sources:[],search_trace:[],usage:{searches:2,model_calls:4,elapsed_ms:50},notice:'Test response only'})};
+  throw new Error('Unexpected fetch '+url);
+ };
+ const context=vm.createContext({document:window.document,console,URL,AbortSignal,location:{hostname:connected?'localhost':'krishnapurbia.github.io',origin:connected?'http://localhost:8000':'https://krishnapurbia.github.io'},sessionStorage:{getItem:()=>null,setItem:()=>{}},fetch});
+ vm.runInContext(script,context);await settle();
+ return{window,$:id=>window.document.getElementById(id)};
+}
+const offline=await setup(false);
+assert.ok(offline.$('connection-status').textContent.includes('not connected'));
+assert.ok(offline.$('enterprise-output').textContent.includes('Saved synthetic preview'));
+offline.window.document.querySelector('[data-invoice="INV-1043"]').click();await settle();
+assert.ok(offline.$('enterprise-output').textContent.includes('No goods receipt'));
+const submit=new offline.window.Event('submit',{cancelable:true});submit.submitter={value:'ask'};
+offline.$('question-form').dispatchEvent(submit);await settle();
+assert.ok(offline.$('live-output').textContent.includes('Connect a backend first'));
+const online=await setup(true);
+assert.ok(online.$('connection-status').textContent.includes('Backend connected'));
+assert.ok(online.$('enterprise-output').textContent.includes('Live backend'));
+const search=new online.window.Event('submit',{cancelable:true});search.submitter={value:'search'};
+online.$('question-form').dispatchEvent(search);await settle();
+assert.ok(online.$('live-output').textContent.includes('1 documents retrieved'));
+assert.equal(online.$('live-output').querySelectorAll('img,script').length,0);
+assert.ok(online.$('live-output').textContent.includes('<script>bad()</script>'));
+const ask=new online.window.Event('submit',{cancelable:true});ask.submitter={value:'ask'};
+online.$('question-form').dispatchEvent(ask);await settle();
+assert.ok(online.$('live-output').textContent.includes('Live original agent'));
+assert.ok(online.$('live-output').textContent.includes('4 model calls'));
+console.log('PASS: offline labels, synthetic case switching, disconnected error, live health, retrieval, escaped evidence, and agent rendering. DOM only; visual QA unavailable.');

@@ -1,0 +1,79 @@
+type Dataset = 'course' | 'enterprise';
+type Source = {id:string; title:string; text:string; score?:number};
+type Health = {model_ready:boolean; course_ready:boolean; enterprise_ready:boolean; authentication_required:boolean};
+type Investigation = {answer:string; outcome:string; sources:Source[]; next_step:string; invoice:{id:string}};
+type Answer = {answer:string; status:string; sources:Source[]; search_trace:{query:string;documents:Source[]}[];usage:{searches:number;model_calls:number;elapsed_ms:number};notice:string};
+const get = <T extends HTMLElement>(id:string):T => {const el=document.getElementById(id);if(!el)throw new Error('Missing element '+id);return el as T;};
+const esc = (v:unknown):string => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+let health:Health|null=null;
+let apiBase='';
+let token='';
+let currentInvoice='INV-1042';
+let invoiceSequence=0;
+let questionSequence=0;
+let fixtures:Record<string,Investigation>={};
+try{apiBase=sessionStorage.getItem('evidence-api-url')||'';}catch{}
+if(!apiBase && !location.hostname.endsWith('github.io'))apiBase=location.origin;
+get<HTMLInputElement>('api-url').value=apiBase;
+
+async function api<T>(path:string,body?:unknown):Promise<T>{
+ if(!apiBase)throw new Error('Connect a backend using the settings above. The recorded demo remains available.');
+ const response=await fetch(apiBase+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(65000)});
+ if(!response.ok){let message='Request failed ('+response.status+')';try{const b=await response.json();if(typeof b.detail==='string')message=b.detail;}catch{}throw new Error(message);}
+ return response.json() as Promise<T>;
+}
+function sourceMarkup(sources:Source[]):string{return sources.map(s=>`<details class="document"><summary><code>${esc(s.id)}</code>${esc(s.title)}</summary><p>${esc(s.text)}</p>${s.score===undefined?'':`<small>Retrieval score: ${esc(s.score)}</small>`}</details>`).join('');}
+async function connect():Promise<void>{
+ get('connection-status').textContent='Checking backend availability…';
+ try{health=await api<Health>('/api/health');get('connection-status').textContent=`Backend connected · ${health.course_ready?'Original corpus ready':'Original corpus not mounted'} · ${health.model_ready?'Model configured':'Model not configured'}${health.authentication_required?' · Access token required':''}`;get('connection-message').textContent='Connected. Credentials are not written into the website or URL.';}
+ catch{health=null;get('connection-status').textContent='Recorded demo available · live backend not connected';get('connection-message').textContent='Connect an API URL to enable live requests. Synthetic examples below are available as labeled previews.';}
+ await showInvoice(currentInvoice);
+}
+get<HTMLFormElement>('connect-form').addEventListener('submit',async event=>{
+ event.preventDefault();const value=get<HTMLInputElement>('api-url').value.trim().replace(/\/$/,'');
+ try{const u=new URL(value);if(u.username||u.password||u.search||u.hash||u.pathname!=='/')throw new Error('Use an origin URL without credentials, path, query or fragment.');if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw new Error('Use HTTPS, or HTTP on localhost.');apiBase=u.origin;token=get<HTMLInputElement>('access-token').value;try{sessionStorage.setItem('evidence-api-url',apiBase);}catch{}await connect();}
+ catch(err){get('connection-message').textContent=err instanceof Error?err.message:'Invalid backend URL';}
+});
+get<HTMLSelectElement>('dataset').addEventListener('change',()=>{
+ const enterprise=get<HTMLSelectElement>('dataset').value==='enterprise';
+ get('dataset-note').textContent=enterprise?'Small synthetic business records. Not connected to SAP. The same original agent can query this dataset when a model is configured.':'The original fixed corpus and BM25 index must be mounted on the backend.';
+ get<HTMLTextAreaElement>('question').value=enterprise?'How many units were received for the purchase order linked to invoice INV-1042?':"What subgenre of blues is associated with the performer of Rollin' Stone: The Golden Anniversary Collection?";
+});
+get<HTMLFormElement>('question-form').addEventListener('submit',async event=>{
+ event.preventDefault();const seq=++questionSequence;
+ const submitter=(event as SubmitEvent).submitter as HTMLButtonElement|null;
+ const action=submitter?.value==='ask'?'ask':'search';
+ const question=get<HTMLTextAreaElement>('question').value.trim();
+ const dataset=get<HTMLSelectElement>('dataset').value as Dataset;
+ const output=get('live-output');
+ const buttons=get('question-form').querySelectorAll<HTMLButtonElement>('button');buttons.forEach(b=>b.disabled=true);
+ output.innerHTML='<span class="pill">Live request</span><p role="status">'+(action==='ask'?'Agent is searching and reading evidence…':'Searching the selected corpus…')+'</p>';
+ try{
+  if(!health)throw new Error('Connect a backend first. This page will not substitute a recorded answer.');
+  if(dataset==='course'&&!health.course_ready)throw new Error('The original corpus is not mounted on this backend. Choose the synthetic dataset or mount the course starter.');
+  if(action==='ask'&&!health.model_ready)throw new Error('Model access is not configured. Search evidence works without a model API key.');
+  if(action==='search'){
+   const result=await api<{documents:Source[];elapsed_ms:number}>('/api/search',{question,dataset,k:5});if(seq!==questionSequence)return;
+   output.innerHTML=`<span class="pill">Live retrieval · ${esc(dataset)}</span><h3>${result.documents.length} documents retrieved</h3><p class="quiet">${result.elapsed_ms} ms · retrieval only, no generated answer</p>${sourceMarkup(result.documents)||'<p>No matching documents found. Try a more specific name or identifier.</p>'}`;
+  }else{
+   const result=await api<Answer>('/api/ask',{question,dataset});if(seq!==questionSequence)return;
+   output.innerHTML=`<span class="pill">Live original agent · ${esc(dataset)}</span><h3>${result.status==='insufficient_evidence'?'Insufficient evidence':esc(result.answer)}</h3><p class="quiet">${result.usage.searches} searches · ${result.usage.model_calls} model calls · ${(result.usage.elapsed_ms/1000).toFixed(1)} s</p><p class="quiet">${esc(result.notice)}</p><h4>Cited documents</h4>${sourceMarkup(result.sources)}<h4>Actual search queries</h4>${result.search_trace.map((s,i)=>`<details class="trace"><summary>Search ${i+1}: ${esc(s.query)}</summary>${sourceMarkup(s.documents)}</details>`).join('')}`;
+  }
+ }catch(err){if(seq===questionSequence)output.innerHTML=`<h3>Request unavailable</h3><p class="error">${esc(err instanceof Error?err.message:'An unexpected error occurred')}</p><p><a href="index.html#explorer">Explore recorded assignment results</a></p>`;}
+ finally{buttons.forEach(b=>b.disabled=false);}
+});
+async function showInvoice(id:string):Promise<void>{
+ currentInvoice=id;const seq=++invoiceSequence;
+ document.querySelectorAll<HTMLButtonElement>('[data-invoice]').forEach(b=>{const active=b.dataset.invoice===id;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+ let value=fixtures[id];let mode='Saved synthetic preview · not a live backend response';
+ if(health){try{value=await api<Investigation>('/api/enterprise/investigate/'+encodeURIComponent(id),{});mode='Live backend · deterministic synthetic check · 0 model calls';}catch(err){mode='Backend check unavailable · saved synthetic preview';}}
+ if(seq!==invoiceSequence)return;
+ if(!value){get('enterprise-output').textContent='Synthetic preview could not load. Try refreshing.';return;}
+ get('enterprise-output').innerHTML=`<span class="pill">${esc(mode)}</span><h3>${esc(value.invoice.id)}</h3><p class="outcome">${esc(value.answer)}</p><div class="record-chain">${value.sources.map(s=>`<span>${esc(s.id)}</span>`).join('')}</div>${sourceMarkup(value.sources)}<p class="quiet">${esc(value.next_step)}</p>`;
+}
+document.querySelectorAll<HTMLButtonElement>('[data-invoice]').forEach(b=>b.addEventListener('click',()=>void showInvoice(b.dataset.invoice!)));
+async function init():Promise<void>{
+ try{const r=await fetch('enterprise.json');if(!r.ok)throw new Error('Missing preview');fixtures=await r.json();}catch{}
+ await connect();
+}
+void init();

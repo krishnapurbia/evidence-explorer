@@ -1,1 +1,17 @@
-{"name":"evidence-explorer","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node scripts/serve.mjs","check":"node scripts/check.mjs"},"devDependencies":{"linkedom":"^0.18.15"}}
+{
+    "name":  "evidence-explorer",
+    "version":  "1.0.0",
+    "private":  true,
+    "type":  "module",
+    "scripts":  {
+                    "start":  "node scripts/serve.mjs",
+                    "check":  "node scripts/check.mjs",
+                    "build":  "tsc",
+                    "check:ui":  "node scripts/check-ui.mjs"
+                },
+    "devDependencies":  {
+                            "@types/node":  "^26.6.11",
+                            "linkedom":  "^0.18.15",
+                            "typescript":  "^7.0.2"
+                        }
+}

@@ -1,0 +1,111 @@
+{
+  "INV-1042": {
+    "invoice": {
+      "id": "INV-1042",
+      "purchase_order": "PO-231",
+      "receipt": "GR-771",
+      "invoice_quantity": 100,
+      "received_quantity": 80,
+      "unit": "units",
+      "description": "Packaging material invoice"
+    },
+    "outcome": "quantity_mismatch",
+    "answer": "Invoice bills 100 units; the linked receipt records 80. The excess is 20 units under the synthetic matching policy.",
+    "mode": "deterministic_synthetic_check",
+    "model_calls": 0,
+    "sources": [
+      {
+        "id": "INV-1042",
+        "title": "INV-1042 synthetic invoice",
+        "text": "Invoice INV-1042 references purchase order PO-231 and bills 100 units."
+      },
+      {
+        "id": "PO-231",
+        "title": "PO-231 synthetic purchase order",
+        "text": "Purchase order PO-231 links invoice INV-1042 to goods receipt GR-771."
+      },
+      {
+        "id": "GR-771",
+        "title": "GR-771 synthetic goods receipt",
+        "text": "Goods receipt GR-771 for PO-231 records 80 units received."
+      },
+      {
+        "id": "POL-QTY",
+        "title": "Synthetic three-way matching policy",
+        "text": "An invoice quantity must not exceed the recorded goods receipt quantity. Missing receipts require investigation. Do not release a block without review."
+      }
+    ],
+    "next_step": "Have a support engineer inspect the linked records. This demo never updates ERP data."
+  },
+  "INV-1043": {
+    "invoice": {
+      "id": "INV-1043",
+      "purchase_order": "PO-232",
+      "receipt": null,
+      "invoice_quantity": 50,
+      "received_quantity": null,
+      "unit": "units",
+      "description": "Spare parts invoice"
+    },
+    "outcome": "missing_evidence",
+    "answer": "No goods receipt is recorded. Request receipt confirmation before diagnosing a quantity mismatch.",
+    "mode": "deterministic_synthetic_check",
+    "model_calls": 0,
+    "sources": [
+      {
+        "id": "INV-1043",
+        "title": "INV-1043 synthetic invoice",
+        "text": "Invoice INV-1043 references purchase order PO-232 and bills 50 units."
+      },
+      {
+        "id": "PO-232",
+        "title": "PO-232 synthetic purchase order",
+        "text": "Purchase order PO-232 links invoice INV-1043 to goods receipt not recorded."
+      },
+      {
+        "id": "POL-QTY",
+        "title": "Synthetic three-way matching policy",
+        "text": "An invoice quantity must not exceed the recorded goods receipt quantity. Missing receipts require investigation. Do not release a block without review."
+      }
+    ],
+    "next_step": "Have a support engineer inspect the linked records. This demo never updates ERP data."
+  },
+  "INV-1044": {
+    "invoice": {
+      "id": "INV-1044",
+      "purchase_order": "PO-233",
+      "receipt": "GR-773",
+      "invoice_quantity": 40,
+      "received_quantity": 40,
+      "unit": "units",
+      "description": "Safety equipment invoice"
+    },
+    "outcome": "no_quantity_mismatch",
+    "answer": "No excess invoice quantity was found. Other causes of a payment block are outside this example; do not infer that the invoice can be released.",
+    "mode": "deterministic_synthetic_check",
+    "model_calls": 0,
+    "sources": [
+      {
+        "id": "INV-1044",
+        "title": "INV-1044 synthetic invoice",
+        "text": "Invoice INV-1044 references purchase order PO-233 and bills 40 units."
+      },
+      {
+        "id": "PO-233",
+        "title": "PO-233 synthetic purchase order",
+        "text": "Purchase order PO-233 links invoice INV-1044 to goods receipt GR-773."
+      },
+      {
+        "id": "GR-773",
+        "title": "GR-773 synthetic goods receipt",
+        "text": "Goods receipt GR-773 for PO-233 records 40 units received."
+      },
+      {
+        "id": "POL-QTY",
+        "title": "Synthetic three-way matching policy",
+        "text": "An invoice quantity must not exceed the recorded goods receipt quantity. Missing receipts require investigation. Do not release a block without review."
+      }
+    ],
+    "next_step": "Have a support engineer inspect the linked records. This demo never updates ERP data."
+  }
+}
