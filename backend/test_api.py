@@ -29,15 +29,32 @@ class APIIntegration(unittest.TestCase):
 
     def test_synthetic_cases_and_live_search(self):
         with TestClient(create_app(settings())) as c:
-            for invoice, expected in [('INV-1042', 'quantity_mismatch'), ('INV-1043', 'missing_evidence'), ('INV-1044', 'no_quantity_mismatch')]:
+            for invoice, expected in [('INV-1042', 'quantity_mismatch'), ('INV-1043', 'missing_evidence'), ('INV-1044', 'no_quantity_mismatch'), ('INV-1045', 'price_mismatch'), ('INV-1046', 'multiple_mismatches'), ('INV-1047', 'missing_purchase_order')]:
                 response = c.post('/api/enterprise/investigate/' + invoice)
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json()['outcome'], expected)
                 self.assertEqual(response.json()['model_calls'], 0)
+                self.assertEqual(len(response.json()['checks']), 4)
+                sources = {s['id'] for s in response.json()['sources']}
+                for check in response.json()['checks']:
+                    self.assertTrue(set(check['source_ids']).issubset(sources))
             self.assertEqual(c.post('/api/enterprise/investigate/INV-9999').status_code, 404)
             r = c.post('/api/search', json={'dataset': 'enterprise', 'question': 'INV-1042', 'k': 5}).json()
             self.assertTrue(any(d['id'] == 'INV-1042' for d in r['documents']))
             self.assertEqual(c.post('/api/search', json={'dataset': 'enterprise', 'question': 'zzzzzzzz'}).json()['documents'], [])
+
+    def test_missing_records_and_distinct_failures(self):
+        missing = enterprise.investigate('INV-1047')
+        self.assertNotIn('PO-999', {s['id'] for s in missing['sources']})
+        self.assertTrue(all(check['status'] == 'missing' for check in missing['checks']))
+        combined = enterprise.investigate('INV-1046')
+        self.assertEqual(sum(c['status'] == 'fail' for c in combined['checks']), 2)
+        price = enterprise.investigate('INV-1045')
+        self.assertEqual([c['name'] for c in price['checks'] if c['status'] == 'fail'], ['Unit price matches purchase order'])
+        with patch.dict(enterprise.DATA['cases'][2], invoice_quantity=39):
+            self.assertEqual(enterprise.investigate('INV-1044')['outcome'], 'no_quantity_mismatch')
+        with patch.dict(enterprise.DATA['cases'][0], invoice_unit_price=12.01):
+            self.assertEqual(enterprise.investigate('INV-1042')['outcome'], 'multiple_mismatches')
 
     def test_auth_cors_and_limits(self):
         config = settings(api_token='test-only', minute_limit=1)

@@ -6,23 +6,66 @@
       "receipt": "GR-771",
       "invoice_quantity": 100,
       "received_quantity": 80,
+      "invoice_unit_price": 12,
+      "order_unit_price": 12,
+      "currency": "USD",
       "unit": "units",
-      "description": "Packaging material invoice"
+      "description": "Packaging material invoice",
+      "supplier": "Demo Packaging Co."
     },
     "outcome": "quantity_mismatch",
     "answer": "Invoice bills 100 units; the linked receipt records 80. The excess is 20 units under the synthetic matching policy.",
+    "checks": [
+      {
+        "name": "Purchase order located",
+        "status": "pass",
+        "detail": "Linked purchase order PO-231 is available.",
+        "source_ids": [
+          "INV-1042",
+          "PO-231"
+        ]
+      },
+      {
+        "name": "Goods receipt located",
+        "status": "pass",
+        "detail": "Goods receipt GR-771 records 80 units.",
+        "source_ids": [
+          "GR-771"
+        ]
+      },
+      {
+        "name": "Quantity within received amount",
+        "status": "fail",
+        "detail": "Billed: 100 units. Received: 80 units.",
+        "source_ids": [
+          "INV-1042",
+          "GR-771",
+          "POL-QTY"
+        ]
+      },
+      {
+        "name": "Unit price matches purchase order",
+        "status": "pass",
+        "detail": "Invoice: USD 12 per unit. Order: USD 12 per unit.",
+        "source_ids": [
+          "INV-1042",
+          "PO-231",
+          "POL-QTY"
+        ]
+      }
+    ],
     "mode": "deterministic_synthetic_check",
     "model_calls": 0,
     "sources": [
       {
         "id": "INV-1042",
         "title": "INV-1042 synthetic invoice",
-        "text": "Invoice INV-1042 references purchase order PO-231 and bills 100 units."
+        "text": "Invoice INV-1042 from Demo Packaging Co. (Packaging material invoice) references purchase order PO-231 and bills 100 units at USD 12 per unit."
       },
       {
         "id": "PO-231",
         "title": "PO-231 synthetic purchase order",
-        "text": "Purchase order PO-231 links invoice INV-1042 to goods receipt GR-771."
+        "text": "Purchase order PO-231 links invoice INV-1042 to goods receipt GR-771. Agreed unit price: USD 12."
       },
       {
         "id": "GR-771",
@@ -32,10 +75,11 @@
       {
         "id": "POL-QTY",
         "title": "Synthetic three-way matching policy",
-        "text": "An invoice quantity must not exceed the recorded goods receipt quantity. Missing receipts require investigation. Do not release a block without review."
+        "text": "Synthetic matching rules: invoice quantity must not exceed recorded receipt quantity; invoice unit price must equal the purchase-order unit price, in the same currency and unit. A missing purchase order or goods receipt prevents a complete check. These simplified rules do not authorize payment release."
       }
     ],
-    "next_step": "Have a support engineer inspect the linked records. This demo never updates ERP data."
+    "next_step": "Confirm the received quantity with the receiving team, then request a corrected invoice or verify a missing receipt.",
+    "notice": "Synthetic records and simplified rules. Read-only investigation; no ERP or payment action is performed."
   },
   "INV-1043": {
     "invoice": {
@@ -44,31 +88,74 @@
       "receipt": null,
       "invoice_quantity": 50,
       "received_quantity": null,
+      "invoice_unit_price": 25,
+      "order_unit_price": 25,
+      "currency": "USD",
       "unit": "units",
-      "description": "Spare parts invoice"
+      "description": "Spare parts invoice",
+      "supplier": "Demo Parts Supply"
     },
     "outcome": "missing_evidence",
     "answer": "No goods receipt is recorded. Request receipt confirmation before diagnosing a quantity mismatch.",
+    "checks": [
+      {
+        "name": "Purchase order located",
+        "status": "pass",
+        "detail": "Linked purchase order PO-232 is available.",
+        "source_ids": [
+          "INV-1043",
+          "PO-232"
+        ]
+      },
+      {
+        "name": "Goods receipt located",
+        "status": "missing",
+        "detail": "No linked goods receipt is recorded.",
+        "source_ids": [
+          "PO-232"
+        ]
+      },
+      {
+        "name": "Quantity within received amount",
+        "status": "missing",
+        "detail": "Cannot compare quantities without a receipt.",
+        "source_ids": [
+          "INV-1043",
+          "POL-QTY"
+        ]
+      },
+      {
+        "name": "Unit price matches purchase order",
+        "status": "pass",
+        "detail": "Invoice: USD 25 per unit. Order: USD 25 per unit.",
+        "source_ids": [
+          "INV-1043",
+          "PO-232",
+          "POL-QTY"
+        ]
+      }
+    ],
     "mode": "deterministic_synthetic_check",
     "model_calls": 0,
     "sources": [
       {
         "id": "INV-1043",
         "title": "INV-1043 synthetic invoice",
-        "text": "Invoice INV-1043 references purchase order PO-232 and bills 50 units."
+        "text": "Invoice INV-1043 from Demo Parts Supply (Spare parts invoice) references purchase order PO-232 and bills 50 units at USD 25 per unit."
       },
       {
         "id": "PO-232",
         "title": "PO-232 synthetic purchase order",
-        "text": "Purchase order PO-232 links invoice INV-1043 to goods receipt not recorded."
+        "text": "Purchase order PO-232 links invoice INV-1043 to goods receipt not recorded. Agreed unit price: USD 25."
       },
       {
         "id": "POL-QTY",
         "title": "Synthetic three-way matching policy",
-        "text": "An invoice quantity must not exceed the recorded goods receipt quantity. Missing receipts require investigation. Do not release a block without review."
+        "text": "Synthetic matching rules: invoice quantity must not exceed recorded receipt quantity; invoice unit price must equal the purchase-order unit price, in the same currency and unit. A missing purchase order or goods receipt prevents a complete check. These simplified rules do not authorize payment release."
       }
     ],
-    "next_step": "Have a support engineer inspect the linked records. This demo never updates ERP data."
+    "next_step": "Ask the receiving team to confirm whether delivery occurred and locate the goods receipt.",
+    "notice": "Synthetic records and simplified rules. Read-only investigation; no ERP or payment action is performed."
   },
   "INV-1044": {
     "invoice": {
@@ -77,23 +164,66 @@
       "receipt": "GR-773",
       "invoice_quantity": 40,
       "received_quantity": 40,
+      "invoice_unit_price": 18,
+      "order_unit_price": 18,
+      "currency": "USD",
       "unit": "units",
-      "description": "Safety equipment invoice"
+      "description": "Safety equipment invoice",
+      "supplier": "Demo Safety Co."
     },
     "outcome": "no_quantity_mismatch",
-    "answer": "No excess invoice quantity was found. Other causes of a payment block are outside this example; do not infer that the invoice can be released.",
+    "answer": "No discrepancy was found in the quantity and unit-price checks. Other payment-block causes are outside this example; do not infer that the invoice can be released.",
+    "checks": [
+      {
+        "name": "Purchase order located",
+        "status": "pass",
+        "detail": "Linked purchase order PO-233 is available.",
+        "source_ids": [
+          "INV-1044",
+          "PO-233"
+        ]
+      },
+      {
+        "name": "Goods receipt located",
+        "status": "pass",
+        "detail": "Goods receipt GR-773 records 40 units.",
+        "source_ids": [
+          "GR-773"
+        ]
+      },
+      {
+        "name": "Quantity within received amount",
+        "status": "pass",
+        "detail": "Billed: 40 units. Received: 40 units.",
+        "source_ids": [
+          "INV-1044",
+          "GR-773",
+          "POL-QTY"
+        ]
+      },
+      {
+        "name": "Unit price matches purchase order",
+        "status": "pass",
+        "detail": "Invoice: USD 18 per unit. Order: USD 18 per unit.",
+        "source_ids": [
+          "INV-1044",
+          "PO-233",
+          "POL-QTY"
+        ]
+      }
+    ],
     "mode": "deterministic_synthetic_check",
     "model_calls": 0,
     "sources": [
       {
         "id": "INV-1044",
         "title": "INV-1044 synthetic invoice",
-        "text": "Invoice INV-1044 references purchase order PO-233 and bills 40 units."
+        "text": "Invoice INV-1044 from Demo Safety Co. (Safety equipment invoice) references purchase order PO-233 and bills 40 units at USD 18 per unit."
       },
       {
         "id": "PO-233",
         "title": "PO-233 synthetic purchase order",
-        "text": "Purchase order PO-233 links invoice INV-1044 to goods receipt GR-773."
+        "text": "Purchase order PO-233 links invoice INV-1044 to goods receipt GR-773. Agreed unit price: USD 18."
       },
       {
         "id": "GR-773",
@@ -103,9 +233,244 @@
       {
         "id": "POL-QTY",
         "title": "Synthetic three-way matching policy",
-        "text": "An invoice quantity must not exceed the recorded goods receipt quantity. Missing receipts require investigation. Do not release a block without review."
+        "text": "Synthetic matching rules: invoice quantity must not exceed recorded receipt quantity; invoice unit price must equal the purchase-order unit price, in the same currency and unit. A missing purchase order or goods receipt prevents a complete check. These simplified rules do not authorize payment release."
       }
     ],
-    "next_step": "Have a support engineer inspect the linked records. This demo never updates ERP data."
+    "next_step": "Escalate for other checks if a payment block remains. Passing these limited checks does not authorize release.",
+    "notice": "Synthetic records and simplified rules. Read-only investigation; no ERP or payment action is performed."
+  },
+  "INV-1045": {
+    "invoice": {
+      "id": "INV-1045",
+      "purchase_order": "PO-234",
+      "receipt": "GR-774",
+      "invoice_quantity": 60,
+      "received_quantity": 60,
+      "invoice_unit_price": 14,
+      "order_unit_price": 10,
+      "currency": "USD",
+      "unit": "units",
+      "description": "Warehouse labels invoice",
+      "supplier": "Demo Label Works"
+    },
+    "outcome": "price_mismatch",
+    "answer": "The invoice unit price is USD 14; the purchase order records USD 10. The prices differ under the synthetic policy. See the quantity check separately.",
+    "checks": [
+      {
+        "name": "Purchase order located",
+        "status": "pass",
+        "detail": "Linked purchase order PO-234 is available.",
+        "source_ids": [
+          "INV-1045",
+          "PO-234"
+        ]
+      },
+      {
+        "name": "Goods receipt located",
+        "status": "pass",
+        "detail": "Goods receipt GR-774 records 60 units.",
+        "source_ids": [
+          "GR-774"
+        ]
+      },
+      {
+        "name": "Quantity within received amount",
+        "status": "pass",
+        "detail": "Billed: 60 units. Received: 60 units.",
+        "source_ids": [
+          "INV-1045",
+          "GR-774",
+          "POL-QTY"
+        ]
+      },
+      {
+        "name": "Unit price matches purchase order",
+        "status": "fail",
+        "detail": "Invoice: USD 14 per unit. Order: USD 10 per unit.",
+        "source_ids": [
+          "INV-1045",
+          "PO-234",
+          "POL-QTY"
+        ]
+      }
+    ],
+    "mode": "deterministic_synthetic_check",
+    "model_calls": 0,
+    "sources": [
+      {
+        "id": "INV-1045",
+        "title": "INV-1045 synthetic invoice",
+        "text": "Invoice INV-1045 from Demo Label Works (Warehouse labels invoice) references purchase order PO-234 and bills 60 units at USD 14 per unit."
+      },
+      {
+        "id": "PO-234",
+        "title": "PO-234 synthetic purchase order",
+        "text": "Purchase order PO-234 links invoice INV-1045 to goods receipt GR-774. Agreed unit price: USD 10."
+      },
+      {
+        "id": "GR-774",
+        "title": "GR-774 synthetic goods receipt",
+        "text": "Goods receipt GR-774 for PO-234 records 60 units received."
+      },
+      {
+        "id": "POL-QTY",
+        "title": "Synthetic three-way matching policy",
+        "text": "Synthetic matching rules: invoice quantity must not exceed recorded receipt quantity; invoice unit price must equal the purchase-order unit price, in the same currency and unit. A missing purchase order or goods receipt prevents a complete check. These simplified rules do not authorize payment release."
+      }
+    ],
+    "next_step": "Compare the invoice against the agreed purchase-order price and request clarification from the supplier.",
+    "notice": "Synthetic records and simplified rules. Read-only investigation; no ERP or payment action is performed."
+  },
+  "INV-1046": {
+    "invoice": {
+      "id": "INV-1046",
+      "purchase_order": "PO-235",
+      "receipt": "GR-775",
+      "invoice_quantity": 120,
+      "received_quantity": 100,
+      "invoice_unit_price": 9,
+      "order_unit_price": 8,
+      "currency": "USD",
+      "unit": "units",
+      "description": "Assembly components invoice",
+      "supplier": "Demo Components Co."
+    },
+    "outcome": "multiple_mismatches",
+    "answer": "Two discrepancies need review: 120 units billed versus 100 received, and an invoice unit price of USD 9 versus 8 on the purchase order.",
+    "checks": [
+      {
+        "name": "Purchase order located",
+        "status": "pass",
+        "detail": "Linked purchase order PO-235 is available.",
+        "source_ids": [
+          "INV-1046",
+          "PO-235"
+        ]
+      },
+      {
+        "name": "Goods receipt located",
+        "status": "pass",
+        "detail": "Goods receipt GR-775 records 100 units.",
+        "source_ids": [
+          "GR-775"
+        ]
+      },
+      {
+        "name": "Quantity within received amount",
+        "status": "fail",
+        "detail": "Billed: 120 units. Received: 100 units.",
+        "source_ids": [
+          "INV-1046",
+          "GR-775",
+          "POL-QTY"
+        ]
+      },
+      {
+        "name": "Unit price matches purchase order",
+        "status": "fail",
+        "detail": "Invoice: USD 9 per unit. Order: USD 8 per unit.",
+        "source_ids": [
+          "INV-1046",
+          "PO-235",
+          "POL-QTY"
+        ]
+      }
+    ],
+    "mode": "deterministic_synthetic_check",
+    "model_calls": 0,
+    "sources": [
+      {
+        "id": "INV-1046",
+        "title": "INV-1046 synthetic invoice",
+        "text": "Invoice INV-1046 from Demo Components Co. (Assembly components invoice) references purchase order PO-235 and bills 120 units at USD 9 per unit."
+      },
+      {
+        "id": "PO-235",
+        "title": "PO-235 synthetic purchase order",
+        "text": "Purchase order PO-235 links invoice INV-1046 to goods receipt GR-775. Agreed unit price: USD 8."
+      },
+      {
+        "id": "GR-775",
+        "title": "GR-775 synthetic goods receipt",
+        "text": "Goods receipt GR-775 for PO-235 records 100 units received."
+      },
+      {
+        "id": "POL-QTY",
+        "title": "Synthetic three-way matching policy",
+        "text": "Synthetic matching rules: invoice quantity must not exceed recorded receipt quantity; invoice unit price must equal the purchase-order unit price, in the same currency and unit. A missing purchase order or goods receipt prevents a complete check. These simplified rules do not authorize payment release."
+      }
+    ],
+    "next_step": "Review the received quantity and agreed unit price separately before requesting an invoice correction.",
+    "notice": "Synthetic records and simplified rules. Read-only investigation; no ERP or payment action is performed."
+  },
+  "INV-1047": {
+    "invoice": {
+      "id": "INV-1047",
+      "purchase_order": "PO-999",
+      "purchase_order_available": false,
+      "receipt": null,
+      "invoice_quantity": 30,
+      "received_quantity": null,
+      "invoice_unit_price": 20,
+      "order_unit_price": null,
+      "currency": "USD",
+      "unit": "units",
+      "description": "Unlinked maintenance invoice",
+      "supplier": "Demo Maintenance Co."
+    },
+    "outcome": "missing_purchase_order",
+    "answer": "The invoice references PO-999, but the purchase-order record is unavailable. Price matching and a complete receipt check cannot be completed.",
+    "checks": [
+      {
+        "name": "Purchase order located",
+        "status": "missing",
+        "detail": "Invoice references PO-999, but that record is unavailable.",
+        "source_ids": [
+          "INV-1047"
+        ]
+      },
+      {
+        "name": "Goods receipt located",
+        "status": "missing",
+        "detail": "No linked goods receipt is recorded.",
+        "source_ids": [
+          "INV-1047"
+        ]
+      },
+      {
+        "name": "Quantity within received amount",
+        "status": "missing",
+        "detail": "Cannot compare quantities without a receipt.",
+        "source_ids": [
+          "INV-1047",
+          "POL-QTY"
+        ]
+      },
+      {
+        "name": "Unit price matches purchase order",
+        "status": "missing",
+        "detail": "Cannot compare prices without the purchase order.",
+        "source_ids": [
+          "INV-1047",
+          "POL-QTY"
+        ]
+      }
+    ],
+    "mode": "deterministic_synthetic_check",
+    "model_calls": 0,
+    "sources": [
+      {
+        "id": "INV-1047",
+        "title": "INV-1047 synthetic invoice",
+        "text": "Invoice INV-1047 from Demo Maintenance Co. (Unlinked maintenance invoice) references purchase order PO-999 and bills 30 units at USD 20 per unit."
+      },
+      {
+        "id": "POL-QTY",
+        "title": "Synthetic three-way matching policy",
+        "text": "Synthetic matching rules: invoice quantity must not exceed recorded receipt quantity; invoice unit price must equal the purchase-order unit price, in the same currency and unit. A missing purchase order or goods receipt prevents a complete check. These simplified rules do not authorize payment release."
+      }
+    ],
+    "next_step": "Locate the referenced purchase order or confirm whether the invoice reference is incorrect. Do not invent a replacement record.",
+    "notice": "Synthetic records and simplified rules. Read-only investigation; no ERP or payment action is performed."
   }
 }

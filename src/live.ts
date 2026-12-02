@@ -1,7 +1,7 @@
 type Dataset = 'course' | 'enterprise';
 type Source = {id:string; title:string; text:string; score?:number};
 type Health = {model_ready:boolean; course_ready:boolean; enterprise_ready:boolean; authentication_required:boolean};
-type Investigation = {answer:string; outcome:string; sources:Source[]; next_step:string; invoice:{id:string}};
+type Investigation = {answer:string; outcome:string; sources:Source[]; next_step:string; notice?:string; checks?:{name:string;status:string;detail:string;source_ids:string[]}[]; invoice:{id:string;description?:string;supplier?:string}};
 type Answer = {answer:string; status:string; sources:Source[]; search_trace:{query:string;documents:Source[]}[];usage:{searches:number;model_calls:number;elapsed_ms:number};notice:string};
 const get = <T extends HTMLElement>(id:string):T => {const el=document.getElementById(id);if(!el)throw new Error('Missing element '+id);return el as T;};
 const esc = (v:unknown):string => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
@@ -22,8 +22,12 @@ function updateQuestion():void{
  get<HTMLTextAreaElement>('question').value=enterprise?'INV-1042 purchase order goods receipt':"What subgenre of blues is associated with the performer of Rollin' Stone: The Golden Anniversary Collection?";
 }
 function syncControls(busy=false):void{
- get('question-form').querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.disabled=busy||!health||(b.getAttribute('value')==='ask'&&!health.model_ready));
- get('capability-note').textContent=health?(health.model_ready?'Search documents or ask the agent to generate an answer with selected sources.':'Live document search and invoice checks are ready. AI-written answers are not enabled; the invoice checks below explain their results directly.'):'Saved invoice examples remain available while the service is unavailable.';
+ get('question-form').querySelectorAll<HTMLButtonElement>('button').forEach(b=>{
+  const action=b.getAttribute('value');
+  b.disabled=busy||(action==='investigate'?get<HTMLSelectElement>('dataset').value!=='enterprise':!health||(action==='ask'&&!health.model_ready));
+  if(action==='ask')b.hidden=!health?.model_ready;
+ });
+ get('capability-note').textContent=health?(health.model_ready?'Search documents, explain a known invoice, or ask the agent to generate an answer.':'No model API key needed: search records or enter an invoice ID and choose Explain invoice for a rule-based investigation.'):'Live search is unavailable. You can still explain known invoice IDs using clearly labeled saved results.';
 }
 
 async function api<T>(path:string,body?:unknown):Promise<T>{
@@ -40,7 +44,7 @@ async function connect():Promise<void>{
   const dataset=get<HTMLSelectElement>('dataset');
   const knowledge=dataset.querySelector<HTMLOptionElement>('option[value="course"]');
   if(knowledge)knowledge.disabled=!health.course_ready;
-  if(!health.course_ready){dataset.querySelectorAll('option').forEach(o=>o.selected=o.value==='enterprise');updateQuestion();}
+  if(!health.course_ready){const option=dataset.querySelector<HTMLOptionElement>('option[value="enterprise"]');if(option)option.selected=true;updateQuestion();}
   get('connection-status').textContent=health.model_ready?'Live service connected · document search and AI answers available':'Live service connected · document search and invoice checks available';
   get('connection-message').textContent='Connected automatically. You do not need to enter credentials to explore the public examples.';
  }
@@ -53,17 +57,24 @@ get<HTMLFormElement>('connect-form').addEventListener('submit',async event=>{
  try{const u=new URL(value);if(u.username||u.password||u.search||u.hash||u.pathname!=='/')throw new Error('Use an origin URL without credentials, path, query or fragment.');if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw new Error('Use HTTPS, or HTTP on localhost.');apiBase=u.origin;token=get<HTMLInputElement>('access-token').value;try{sessionStorage.setItem('evidence-api-url',apiBase);}catch{}await connect();}
  catch(err){get('connection-message').textContent=err instanceof Error?err.message:'Invalid backend URL';}
 });
-get<HTMLSelectElement>('dataset').addEventListener('change',updateQuestion);
+get<HTMLSelectElement>('dataset').addEventListener('change',()=>{updateQuestion();syncControls();});
 get<HTMLFormElement>('question-form').addEventListener('submit',async event=>{
  event.preventDefault();const seq=++questionSequence;
  const submitter=(event as SubmitEvent).submitter as HTMLButtonElement|null;
- const action=submitter?.value==='ask'?'ask':'search';
+ const action=submitter?.value==='ask'?'ask':submitter?.value==='investigate'?'investigate':'search';
  const question=get<HTMLTextAreaElement>('question').value.trim();
  const dataset=get<HTMLSelectElement>('dataset').value as Dataset;
  const output=get('live-output');
  const buttons=get('question-form').querySelectorAll<HTMLButtonElement>('button');buttons.forEach(b=>b.disabled=true);
  output.innerHTML='<span class="pill">Live request</span><p role="status">'+(action==='ask'?'Agent is searching and reading evidence…':'Searching the selected corpus…')+'</p>';
  try{
+  if(action==='investigate'){
+   if(dataset!=='enterprise')throw new Error('Choose the synthetic business dataset to investigate an invoice.');
+   const ids=[...new Set((question.match(/\bINV-\d{4}\b/gi)||[]).map(s=>s.toUpperCase()))];
+   if(ids.length!==1)throw new Error('Include exactly one invoice ID, such as INV-1042. This rule-based checker investigates a record; it is not an open-ended AI chat.');
+   const {value,mode}=await loadInvoice(ids[0]);if(seq!==questionSequence)return;
+   output.innerHTML=investigationMarkup(value,mode);bindDownload(output,value,mode);return;
+  }
   if(!health)throw new Error('Connect a backend first. This page will not substitute a recorded answer.');
   if(dataset==='course'&&!health.course_ready)throw new Error('The knowledge base is not connected. Choose the synthetic dataset or ask the operator to connect a document collection.');
   if(action==='ask'&&!health.model_ready)throw new Error('Model access is not configured. Search evidence works without a model API key.');
@@ -77,18 +88,47 @@ get<HTMLFormElement>('question-form').addEventListener('submit',async event=>{
  }catch(err){if(seq===questionSequence)output.innerHTML=`<h3>Request unavailable</h3><p class="error">${esc(err instanceof Error?err.message:'An unexpected error occurred')}</p><p><a href="index.html#explorer">Explore recorded investigations</a></p>`;}
  finally{syncControls();}
 });
+const labels:Record<string,string>={quantity_mismatch:'Quantity difference',missing_evidence:'Missing receipt',no_quantity_mismatch:'No checked discrepancy',price_mismatch:'Price difference',multiple_mismatches:'Multiple discrepancies',missing_purchase_order:'Missing purchase order'};
+function category(outcome:string):string{return outcome.startsWith('missing')?'missing':outcome==='no_quantity_mismatch'?'clear':'discrepancy';}
+function renderCatalog():string[]{
+ const term=get<HTMLInputElement>('case-filter').value.trim().toLowerCase();
+ const group=get<HTMLSelectElement>('case-status').value;
+ const all=Object.values(fixtures);
+ const matches=all.filter(v=>(group==='all'||category(v.outcome)===group)&&`${v.invoice.id} ${v.invoice.description||''} ${v.invoice.supplier||''}`.toLowerCase().includes(term));
+ get('catalog-summary').innerHTML=`<span><strong>${all.length}</strong> synthetic invoices</span><span><strong>${all.filter(v=>category(v.outcome)==='discrepancy').length}</strong> with discrepancies</span><span><strong>${all.filter(v=>category(v.outcome)==='missing').length}</strong> with missing records</span>`;
+ get('case-count').textContent=`${matches.length} of ${all.length} invoices`;
+ get('case-list').innerHTML=matches.length?matches.map(v=>`<button class="case ${v.invoice.id===currentInvoice?'active':''}" data-invoice="${esc(v.invoice.id)}" aria-pressed="${v.invoice.id===currentInvoice}"><strong>${esc(v.invoice.id)}</strong><span>${esc(v.invoice.description||'Synthetic invoice')}</span><span class="case-status ${category(v.outcome)}">${esc(labels[v.outcome]||v.outcome)}</span></button>`).join(''):'<p class="quiet">No matching invoices. Clear the search or change the status filter.</p>';
+ get('case-list').querySelectorAll<HTMLButtonElement>('[data-invoice]').forEach(b=>b.addEventListener('click',()=>void showInvoice(b.dataset.invoice!)));
+ return matches.map(v=>v.invoice.id);
+}
+function investigationMarkup(value:Investigation,mode:string):string{
+ const statuses:Record<string,string>={pass:'Pass',fail:'Review',missing:'Missing evidence'};
+ return `<div class="investigation-heading"><span class="pill">${esc(mode)}</span><button type="button" class="download-report text-link">Download report</button></div><h3>${esc(value.invoice.id)} · ${esc(labels[value.outcome]||value.outcome)}</h3><p class="quiet">${esc(value.invoice.description||'Synthetic invoice')}${value.invoice.supplier?' · '+esc(value.invoice.supplier):''}</p><p class="outcome">${esc(value.answer)}</p>${value.checks?`<h4>Checks performed</h4><ol class="check-list">${value.checks.map(c=>`<li class="check ${esc(c.status)}"><div><strong>${esc(c.name)}</strong><span>${esc(statuses[c.status]||c.status)}</span></div><p>${esc(c.detail)}</p><small>Evidence: ${c.source_ids.map(esc).join(' · ')}</small></li>`).join('')}</ol>`:''}<div class="next-step"><strong>Suggested next step</strong><p>${esc(value.next_step)}</p></div><h4>Follow the supporting records</h4><div class="record-chain">${value.sources.map(s=>`<span>${esc(s.id)}</span>`).join('')}</div>${sourceMarkup(value.sources)}<p class="quiet">${esc(value.notice||'Synthetic example. No ERP or payment action is performed.')}</p>`;
+}
+function bindDownload(container:HTMLElement,value:Investigation,mode:string):void{
+ container.querySelector('button.download-report')?.addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),data_origin:mode,...value},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=value.invoice.id+'-investigation.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+}
+async function loadInvoice(id:string):Promise<{value:Investigation;mode:string}>{
+ let value=fixtures[id];let mode='Saved synthetic preview · not a live backend response';
+ if(health){try{value=await api<Investigation>('/api/enterprise/investigate/'+encodeURIComponent(id),{});mode='Live backend · rule-based check · no model calls';}catch{if(!value)throw new Error('This invoice is not available. Try one of the listed sample IDs.');mode='Backend check unavailable · saved synthetic preview';}}
+ if(!value)throw new Error('Unknown invoice ID. Try one of the listed sample IDs.');
+ return {value,mode};
+}
 async function showInvoice(id:string):Promise<void>{
  currentInvoice=id;const seq=++invoiceSequence;
  document.querySelectorAll<HTMLButtonElement>('[data-invoice]').forEach(b=>{const active=b.dataset.invoice===id;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
- let value=fixtures[id];let mode='Saved synthetic preview · not a live backend response';
- if(health){try{value=await api<Investigation>('/api/enterprise/investigate/'+encodeURIComponent(id),{});mode='Live backend · deterministic synthetic check · 0 model calls';}catch(err){mode='Backend check unavailable · saved synthetic preview';}}
- if(seq!==invoiceSequence)return;
- if(!value){get('enterprise-output').textContent='Synthetic preview could not load. Try refreshing.';return;}
- get('enterprise-output').innerHTML=`<span class="pill">${esc(mode)}</span><h3>${esc(value.invoice.id)}</h3><p class="outcome">${esc(value.answer)}</p><div class="record-chain">${value.sources.map(s=>`<span>${esc(s.id)}</span>`).join('')}</div>${sourceMarkup(value.sources)}<p class="quiet">${esc(value.next_step)}</p>`;
+ try{const {value,mode}=await loadInvoice(id);if(seq!==invoiceSequence)return;get('enterprise-output').innerHTML=investigationMarkup(value,mode);bindDownload(get('enterprise-output'),value,mode);}
+ catch{if(seq===invoiceSequence)get('enterprise-output').textContent='The invoice could not be loaded. Choose another listed example.';}
 }
-document.querySelectorAll<HTMLButtonElement>('[data-invoice]').forEach(b=>b.addEventListener('click',()=>void showInvoice(b.dataset.invoice!)));
+function filterCatalog():void{const ids=renderCatalog();if(!ids.length){++invoiceSequence;get('enterprise-output').textContent='No invoices match these filters. Clear the search or choose All invoices.';}else if(!ids.includes(currentInvoice)||!get('enterprise-output').querySelector('h3'))void showInvoice(ids[0]);}
+get('case-filter').addEventListener('input',filterCatalog);
+get('case-status').addEventListener('change',filterCatalog);
 async function init():Promise<void>{
  try{const r=await fetch('enterprise.json');if(!r.ok)throw new Error('Missing preview');fixtures=await r.json();}catch{}
+ renderCatalog();updateQuestion();
  await showInvoice(currentInvoice);
  syncControls();
  await connect();

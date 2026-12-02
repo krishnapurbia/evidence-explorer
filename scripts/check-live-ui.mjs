@@ -8,6 +8,8 @@ const script=fs.readFileSync(new URL('live.js',dir),'utf8').replace(/export\s*\{
 const settle=()=>new Promise(resolve=>setTimeout(resolve,25));
 async function setup(connected,capabilities={model_ready:true,course_ready:true,enterprise_ready:true,authentication_required:false},hosted=false){
  const {window}=parseHTML(fs.readFileSync(new URL('live.html',dir),'utf8'));
+ const downloads=[];
+ class ClientURL extends URL{static createObjectURL(blob){downloads.push(blob);return 'blob:test';}static revokeObjectURL(){}}
  const fetch=async(url)=>{
   if(url==='enterprise.json')return{ok:true,json:async()=>fixtures};
   if(url.endsWith('/api/health')){if(!connected)throw new Error('Service unavailable');return{ok:true,json:async()=>capabilities};}
@@ -16,9 +18,9 @@ async function setup(connected,capabilities={model_ready:true,course_ready:true,
   if(url.endsWith('/api/ask'))return{ok:true,json:async()=>({answer:'80',status:'answer_with_citations',sources:[],search_trace:[],usage:{searches:2,model_calls:4,elapsed_ms:50},notice:'Test response only'})};
   throw new Error('Unexpected fetch '+url);
  };
- const context=vm.createContext({document:window.document,console,URL,AbortSignal,location:{hostname:connected&&!hosted?'localhost':'krishnapurbia.github.io',origin:connected&&!hosted?'http://localhost:8000':'https://krishnapurbia.github.io'},sessionStorage:{getItem:()=>null,setItem:()=>{}},fetch});
+ const context=vm.createContext({document:window.document,console,URL:ClientURL,Blob,setTimeout:fn=>fn(),AbortSignal,location:{hostname:connected&&!hosted?'localhost':'krishnapurbia.github.io',origin:connected&&!hosted?'http://localhost:8000':'https://krishnapurbia.github.io'},sessionStorage:{getItem:()=>null,setItem:()=>{}},fetch});
  vm.runInContext(script,context);await settle();
- return{window,$:id=>window.document.getElementById(id)};
+ return{window,downloads,$:id=>window.document.getElementById(id)};
 }
 const offline=await setup(false);
 assert.ok(offline.$('connection-status').textContent.includes('not connected'));
@@ -49,4 +51,28 @@ assert.ok(publicDemo.$('question').value.includes('INV-1042'));
 publicDemo.$('question-form').dispatchEvent(new publicDemo.window.Event('submit',{cancelable:true}));await settle();
 assert.ok(publicDemo.$('live-output').textContent.includes('Synthetic business records'));
 assert.equal(publicDemo.window.document.querySelector('button[value="ask"]').disabled,true);
+assert.equal(publicDemo.window.document.querySelector('button[value="ask"]').hidden,true);
+assert.equal(publicDemo.window.document.querySelectorAll('[data-invoice]').length,6);
+publicDemo.$('case-filter').value='INV-1045';publicDemo.$('case-filter').dispatchEvent(new publicDemo.window.Event('input'));await settle();
+assert.equal(publicDemo.window.document.querySelectorAll('[data-invoice]').length,1);
+assert.ok(publicDemo.$('enterprise-output').textContent.includes('Price difference'));
+assert.equal(publicDemo.$('enterprise-output').querySelectorAll('.check').length,4);
+publicDemo.$('enterprise-output').querySelector('.download-report').click();
+const exported=JSON.parse(await publicDemo.downloads[0].text());
+assert.equal(exported.invoice.id,'INV-1045');assert.ok(exported.data_origin.includes('Live backend'));assert.equal(exported.checks.length,4);
+publicDemo.$('case-filter').value='nomatchzzzz';publicDemo.$('case-filter').dispatchEvent(new publicDemo.window.Event('input'));await settle();
+assert.ok(publicDemo.$('enterprise-output').textContent.includes('No invoices match'));
+publicDemo.$('case-filter').value='';publicDemo.$('case-filter').dispatchEvent(new publicDemo.window.Event('input'));await settle();
+publicDemo.$('case-status').querySelector('option[value="missing"]').selected=true;
+publicDemo.$('case-status').dispatchEvent(new publicDemo.window.Event('change'));await settle();
+assert.equal(publicDemo.window.document.querySelectorAll('[data-invoice]').length,2);
+offline.$('question').value='Why is INV-1046 blocked?';
+const explain=new offline.window.Event('submit',{cancelable:true});explain.submitter={value:'investigate'};
+offline.$('question-form').dispatchEvent(explain);await settle();
+assert.ok(offline.$('live-output').textContent.includes('Multiple discrepancies'));
+assert.ok(offline.$('live-output').textContent.includes('Saved synthetic preview'));
+offline.$('question').value='Compare INV-1042 and INV-1046';offline.$('question-form').dispatchEvent(explain);await settle();
+assert.ok(offline.$('live-output').textContent.includes('exactly one invoice ID'));
+offline.$('question').value='Why INV-9999?';offline.$('question-form').dispatchEvent(explain);await settle();
+assert.ok(offline.$('live-output').textContent.includes('Unknown invoice ID'));
 console.log('PASS: offline labels, synthetic case switching, disconnected error, live health, retrieval, escaped evidence, and agent rendering. DOM only; visual QA unavailable.');

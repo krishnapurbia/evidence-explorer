@@ -12,7 +12,8 @@ Evidence Explorer answers questions across linked documents and exposes the retr
 - Inspectable evidence: expand source records and follow actual search queries.
 - Python API: document retrieval, model-backed answers, validated inputs, request budgets and redacted provider errors.
 - TypeScript client: connect a backend, select a dataset, and investigate new questions.
-- Business-record examples: trace invoices through purchase orders, goods receipts and a matching policy using clearly labeled synthetic data.
+- Invoice workbench: filter six synthetic scenarios by supplier, description or finding; inspect quantity and price checks, missing records, and suggested next steps.
+- Rule-based explanations: enter a known invoice ID and choose **Explain invoice**. No model API key is needed. Download a JSON investigation report with source records and its live/saved origin label.
 - Evaluation: compare single-search and iterative retrieval using recorded development results.
 
 ## Architecture
@@ -24,7 +25,7 @@ TypeScript client → FastAPI → bounded retrieval agent
                                   └─ OpenAI-compatible model endpoint
 ```
 
-The public frontend is deployed on GitHub Pages and automatically connects to the [live Python API](https://evidence-explorer-api.onrender.com). Live retrieval and deterministic invoice checks are available for the synthetic records. Generated answers additionally require a configured model; the larger knowledge collection requires its private data mount. Saved examples remain available if the live service is unavailable.
+The public frontend is deployed on GitHub Pages and automatically connects to the [live Python API](https://evidence-explorer-api.onrender.com). Live retrieval and deterministic invoice checks are available for the synthetic records. Quantity differences, price differences, combined discrepancies, missing receipts and missing purchase orders are covered. Generated answers additionally require a configured model; the larger knowledge collection requires its private data mount. Saved examples remain available if the live service is unavailable and are explicitly labeled.
 
 ## Run locally
 

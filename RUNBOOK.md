@@ -47,14 +47,15 @@ The Docker deployment starts with synthetic data only. A missing knowledge colle
 2. In the Live Lab, choose the knowledge base and search for a new query. Expand retrieved passages.
 3. With model access configured, ask the agent a two-hop question. Inspect citations and actual search queries. Explain that citation selection is heuristic.
 4. Switch to the enterprise dataset and ask: “How many units were received for the purchase order linked to invoice INV-1042?” Expected record value: 80 units. The model's success is not guaranteed.
-5. Show the deterministic synthetic invoice check. INV-1042 has an excess of 20 units; INV-1043 lacks a receipt; INV-1044 has matching quantities but is not thereby cleared for payment.
-6. State which parts are live, recorded, synthetic, and still unvalidated with real customers.
+5. Without any model access, enter “Why is INV-1042 blocked?” and choose **Explain invoice**. Show the check results, source records, next step and report download. This is a template-based investigation of the invoice ID, not open-ended language understanding.
+6. Filter the six invoices by finding or search their suppliers. INV-1042 has an excess of 20 units; INV-1043 lacks a receipt; INV-1044 passes the limited checks; INV-1045 has a unit-price difference; INV-1046 has quantity and price differences; INV-1047 references an unavailable purchase order. No payment release is authorized.
+7. State which parts are live, recorded, synthetic, and still unvalidated with real customers. Explain invoice works from saved, labeled previews if the backend is unavailable; live record search still needs the backend.
 
 ## Limits and failure handling
 
 - Five searches, six model calls, 256 completion tokens per model call; a 60-second soft time budget checked between operations.
 - An individual HTTP provider operation has at most an 18-second timeout (bounded by remaining time). HTTP timeouts are not a hard process execution deadline.
-- At most two model requests run concurrently. Twelve API operations per minute and thirty model investigations per UTC day are the single-process defaults.
+- At most two model requests run concurrently. Sixty API operations per minute and thirty model investigations per UTC day are the single-process defaults.
 - Rate limits are in memory, reset on restart, and are not shared across replicas. Run one worker; configure a provider-side spend cap before exposing a model publicly. Use gateway/shared-store quotas before scaling.
 - Prompt length uses a conservative character guard rather than an exact model tokenizer. Recorded benchmark results cannot be attributed to a different adapter or model configuration.
 - An answer with citations is not independently verified. Empty answers or missing citations are reported as insufficient evidence. Provider errors return a redacted error; no fallback answer is fabricated.
@@ -70,4 +71,4 @@ npm run check:ui
 node scripts/check-live-ui.mjs
 ```
 
-Backend tests use a stubbed model only to verify transport, budgets and agent wiring; they do not measure model accuracy. Synthetic cases exercise mismatch, missing evidence, and no mismatch. Browser DOM tests check interactions but do not establish visual layout quality.
+Backend tests use a stubbed model only to verify transport, budgets and agent wiring; they do not measure model accuracy. Synthetic cases exercise separate and combined quantity/price differences, missing records and passing checks. UI checks cover filters, invoice-ID explanations, saved-mode fallback, invalid/ambiguous IDs and report downloads. Browser DOM tests check interactions but do not establish visual layout quality.

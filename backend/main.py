@@ -30,7 +30,7 @@ class Settings:
     llm_base_url: str = field(default_factory=lambda: os.getenv('LLM_BASE_URL', ''))
     api_token: str = field(default_factory=lambda: os.getenv('API_TOKEN', ''))
     origins: str = field(default_factory=lambda: os.getenv('ALLOWED_ORIGINS', 'https://krishnapurbia.github.io,http://127.0.0.1:4173,http://localhost:4173'))
-    minute_limit: int = 12
+    minute_limit: int = 60
     daily_model_limit: int = field(default_factory=lambda: int(os.getenv('DAILY_MODEL_REQUEST_LIMIT', '30')))
 
     @property
@@ -75,7 +75,7 @@ def create_app(settings=None, course_engine=None):
             engines['course'] = SearchEngine.load(str(starter / 'data'))
         yield
 
-    app = FastAPI(title='Evidence Explorer API', version='2.0.0', lifespan=lifespan)
+    app = FastAPI(title='Evidence Explorer API', version='2.1.0', lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=settings.origins.split(','),
                        allow_methods=['GET', 'POST'], allow_headers=['Content-Type', 'Authorization'])
 
@@ -107,7 +107,7 @@ def create_app(settings=None, course_engine=None):
 
     @app.get('/api/health')
     def health():
-        return {'status': 'ok', 'model_ready': settings.model_ready,
+        return {'status': 'ok', 'version': '2.1.0', 'model_ready': settings.model_ready,
                 'course_ready': 'course' in engines, 'enterprise_ready': True,
                 'authentication_required': bool(settings.api_token), 'agent': 'Evidence Explorer multi-hop retrieval agent',
                 'limits': {'searches': 5, 'model_calls': 6, 'seconds': 60}}
