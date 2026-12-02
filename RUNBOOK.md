@@ -31,6 +31,7 @@ Open http://127.0.0.1:8000/live.html. The client automatically uses the same ori
 The frontend remains on GitHub Pages. The Python API must run on a server host. `Dockerfile` and `render.yaml` are supplied for deployment from this repository. No external backend has been provisioned automatically.
 
 1. Connect the repository to your hosting account and deploy the Docker service.
+   For Blueprint Name, use `evidence-explorer-demo`; select branch `main` and path `render.yaml`. The default Blueprint needs no API keys and starts with synthetic records, live document search over those records, and deterministic invoice checks. Add model configuration later to enable generated answers.
 2. Set model environment variables through the host's secret settings, not committed files.
 3. Optionally set `API_TOKEN` for visitor authentication. Share only this access token with approved demo users, never the provider key.
 4. Keep `ALLOWED_ORIGINS` limited to the deployed frontend origin and any local development origins you use.
