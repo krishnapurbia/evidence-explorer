@@ -13,8 +13,18 @@ let invoiceSequence=0;
 let questionSequence=0;
 let fixtures:Record<string,Investigation>={};
 try{apiBase=sessionStorage.getItem('evidence-api-url')||'';}catch{}
-if(!apiBase && !location.hostname.endsWith('github.io'))apiBase=location.origin;
+if(!apiBase)apiBase=location.hostname.endsWith('github.io')?'https://evidence-explorer-api.onrender.com':location.origin;
 get<HTMLInputElement>('api-url').value=apiBase;
+
+function updateQuestion():void{
+ const enterprise=get<HTMLSelectElement>('dataset').value==='enterprise';
+ get('dataset-note').textContent=enterprise?'Search the sample invoices, purchase orders, receipts, and matching policy. These records are synthetic.':'Search the connected knowledge collection.';
+ get<HTMLTextAreaElement>('question').value=enterprise?'INV-1042 purchase order goods receipt':"What subgenre of blues is associated with the performer of Rollin' Stone: The Golden Anniversary Collection?";
+}
+function syncControls(busy=false):void{
+ get('question-form').querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.disabled=busy||!health||(b.getAttribute('value')==='ask'&&!health.model_ready));
+ get('capability-note').textContent=health?(health.model_ready?'Search documents or ask the agent to generate an answer with selected sources.':'Live document search and invoice checks are ready. AI-written answers are not enabled; the invoice checks below explain their results directly.'):'Saved invoice examples remain available while the service is unavailable.';
+}
 
 async function api<T>(path:string,body?:unknown):Promise<T>{
  if(!apiBase)throw new Error('Connect a backend using the settings above. The recorded demo remains available.');
@@ -24,9 +34,18 @@ async function api<T>(path:string,body?:unknown):Promise<T>{
 }
 function sourceMarkup(sources:Source[]):string{return sources.map(s=>`<details class="document"><summary><code>${esc(s.id)}</code>${esc(s.title)}</summary><p>${esc(s.text)}</p>${s.score===undefined?'':`<small>Retrieval score: ${esc(s.score)}</small>`}</details>`).join('');}
 async function connect():Promise<void>{
- get('connection-status').textContent='Checking backend availability…';
- try{health=await api<Health>('/api/health');get('connection-status').textContent=`Backend connected · ${health.course_ready?'Knowledge base ready':'Knowledge base not connected'} · ${health.model_ready?'Model configured':'Model not configured'}${health.authentication_required?' · Access token required':''}`;get('connection-message').textContent='Connected. Credentials are not written into the website or URL.';}
+ get('connection-status').textContent='Connecting to the live service… The first visit may take up to a minute.';
+ try{
+  health=await api<Health>('/api/health');
+  const dataset=get<HTMLSelectElement>('dataset');
+  const knowledge=dataset.querySelector<HTMLOptionElement>('option[value="course"]');
+  if(knowledge)knowledge.disabled=!health.course_ready;
+  if(!health.course_ready){dataset.querySelectorAll('option').forEach(o=>o.selected=o.value==='enterprise');updateQuestion();}
+  get('connection-status').textContent=health.model_ready?'Live service connected · document search and AI answers available':'Live service connected · document search and invoice checks available';
+  get('connection-message').textContent='Connected automatically. You do not need to enter credentials to explore the public examples.';
+ }
  catch{health=null;get('connection-status').textContent='Recorded demo available · live backend not connected';get('connection-message').textContent='Connect an API URL to enable live requests. Synthetic examples below are available as labeled previews.';}
+ syncControls();
  await showInvoice(currentInvoice);
 }
 get<HTMLFormElement>('connect-form').addEventListener('submit',async event=>{
@@ -34,11 +53,7 @@ get<HTMLFormElement>('connect-form').addEventListener('submit',async event=>{
  try{const u=new URL(value);if(u.username||u.password||u.search||u.hash||u.pathname!=='/')throw new Error('Use an origin URL without credentials, path, query or fragment.');if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw new Error('Use HTTPS, or HTTP on localhost.');apiBase=u.origin;token=get<HTMLInputElement>('access-token').value;try{sessionStorage.setItem('evidence-api-url',apiBase);}catch{}await connect();}
  catch(err){get('connection-message').textContent=err instanceof Error?err.message:'Invalid backend URL';}
 });
-get<HTMLSelectElement>('dataset').addEventListener('change',()=>{
- const enterprise=get<HTMLSelectElement>('dataset').value==='enterprise';
- get('dataset-note').textContent=enterprise?'Small synthetic business records. Not connected to SAP. Evidence Explorer can answer questions over these records when a model is connected.':'Connect an indexed document collection to search your knowledge base.';
- get<HTMLTextAreaElement>('question').value=enterprise?'How many units were received for the purchase order linked to invoice INV-1042?':"What subgenre of blues is associated with the performer of Rollin' Stone: The Golden Anniversary Collection?";
-});
+get<HTMLSelectElement>('dataset').addEventListener('change',updateQuestion);
 get<HTMLFormElement>('question-form').addEventListener('submit',async event=>{
  event.preventDefault();const seq=++questionSequence;
  const submitter=(event as SubmitEvent).submitter as HTMLButtonElement|null;
@@ -60,7 +75,7 @@ get<HTMLFormElement>('question-form').addEventListener('submit',async event=>{
    output.innerHTML=`<span class="pill">Live Evidence Explorer · ${esc(dataset==='course'?'Knowledge base':'Synthetic business records')}</span><h3>${result.status==='insufficient_evidence'?'Insufficient evidence':esc(result.answer)}</h3><p class="quiet">${result.usage.searches} searches · ${result.usage.model_calls} model calls · ${(result.usage.elapsed_ms/1000).toFixed(1)} s</p><p class="quiet">${esc(result.notice)}</p><h4>Cited documents</h4>${sourceMarkup(result.sources)}<h4>Actual search queries</h4>${result.search_trace.map((s,i)=>`<details class="trace"><summary>Search ${i+1}: ${esc(s.query)}</summary>${sourceMarkup(s.documents)}</details>`).join('')}`;
   }
  }catch(err){if(seq===questionSequence)output.innerHTML=`<h3>Request unavailable</h3><p class="error">${esc(err instanceof Error?err.message:'An unexpected error occurred')}</p><p><a href="index.html#explorer">Explore recorded investigations</a></p>`;}
- finally{buttons.forEach(b=>b.disabled=false);}
+ finally{syncControls();}
 });
 async function showInvoice(id:string):Promise<void>{
  currentInvoice=id;const seq=++invoiceSequence;
@@ -74,6 +89,8 @@ async function showInvoice(id:string):Promise<void>{
 document.querySelectorAll<HTMLButtonElement>('[data-invoice]').forEach(b=>b.addEventListener('click',()=>void showInvoice(b.dataset.invoice!)));
 async function init():Promise<void>{
  try{const r=await fetch('enterprise.json');if(!r.ok)throw new Error('Missing preview');fixtures=await r.json();}catch{}
+ await showInvoice(currentInvoice);
+ syncControls();
  await connect();
 }
 void init();

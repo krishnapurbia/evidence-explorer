@@ -6,17 +6,17 @@ const dir=new URL('../docs/',import.meta.url);
 const fixtures=JSON.parse(fs.readFileSync(new URL('enterprise.json',dir),'utf8'));
 const script=fs.readFileSync(new URL('live.js',dir),'utf8').replace(/export\s*\{\s*\};?\s*$/,'');
 const settle=()=>new Promise(resolve=>setTimeout(resolve,25));
-async function setup(connected){
+async function setup(connected,capabilities={model_ready:true,course_ready:true,enterprise_ready:true,authentication_required:false},hosted=false){
  const {window}=parseHTML(fs.readFileSync(new URL('live.html',dir),'utf8'));
  const fetch=async(url)=>{
   if(url==='enterprise.json')return{ok:true,json:async()=>fixtures};
-  if(url.endsWith('/api/health'))return{ok:true,json:async()=>({model_ready:true,course_ready:true,enterprise_ready:true,authentication_required:false})};
+  if(url.endsWith('/api/health')){if(!connected)throw new Error('Service unavailable');return{ok:true,json:async()=>capabilities};}
   if(url.includes('/api/enterprise/investigate/'))return{ok:true,json:async()=>fixtures[url.split('/').at(-1)]};
   if(url.endsWith('/api/search'))return{ok:true,json:async()=>({elapsed_ms:4,documents:[{id:'DOC-1',title:'<img src=x onerror=bad()>',text:'Evidence <script>bad()</script>',score:2}]})};
   if(url.endsWith('/api/ask'))return{ok:true,json:async()=>({answer:'80',status:'answer_with_citations',sources:[],search_trace:[],usage:{searches:2,model_calls:4,elapsed_ms:50},notice:'Test response only'})};
   throw new Error('Unexpected fetch '+url);
  };
- const context=vm.createContext({document:window.document,console,URL,AbortSignal,location:{hostname:connected?'localhost':'krishnapurbia.github.io',origin:connected?'http://localhost:8000':'https://krishnapurbia.github.io'},sessionStorage:{getItem:()=>null,setItem:()=>{}},fetch});
+ const context=vm.createContext({document:window.document,console,URL,AbortSignal,location:{hostname:connected&&!hosted?'localhost':'krishnapurbia.github.io',origin:connected&&!hosted?'http://localhost:8000':'https://krishnapurbia.github.io'},sessionStorage:{getItem:()=>null,setItem:()=>{}},fetch});
  vm.runInContext(script,context);await settle();
  return{window,$:id=>window.document.getElementById(id)};
 }
@@ -29,7 +29,7 @@ const submit=new offline.window.Event('submit',{cancelable:true});submit.submitt
 offline.$('question-form').dispatchEvent(submit);await settle();
 assert.ok(offline.$('live-output').textContent.includes('Connect a backend first'));
 const online=await setup(true);
-assert.ok(online.$('connection-status').textContent.includes('Backend connected'));
+assert.ok(online.$('connection-status').textContent.includes('Live service connected'));
 assert.ok(online.$('enterprise-output').textContent.includes('Live backend'));
 const search=new online.window.Event('submit',{cancelable:true});search.submitter={value:'search'};
 online.$('question-form').dispatchEvent(search);await settle();
@@ -40,4 +40,13 @@ const ask=new online.window.Event('submit',{cancelable:true});ask.submitter={val
 online.$('question-form').dispatchEvent(ask);await settle();
 assert.ok(online.$('live-output').textContent.includes('Live Evidence Explorer'));
 assert.ok(online.$('live-output').textContent.includes('4 model calls'));
+const publicDemo=await setup(true,{model_ready:false,course_ready:false,enterprise_ready:true,authentication_required:false},true);
+assert.equal(publicDemo.$('api-url').value,'https://evidence-explorer-api.onrender.com');
+assert.equal(publicDemo.$('dataset').value,'enterprise');
+assert.equal(publicDemo.window.document.querySelector('button[value="ask"]').disabled,true);
+assert.equal(publicDemo.window.document.querySelector('button[value="search"]').disabled,false);
+assert.ok(publicDemo.$('question').value.includes('INV-1042'));
+publicDemo.$('question-form').dispatchEvent(new publicDemo.window.Event('submit',{cancelable:true}));await settle();
+assert.ok(publicDemo.$('live-output').textContent.includes('Synthetic business records'));
+assert.equal(publicDemo.window.document.querySelector('button[value="ask"]').disabled,true);
 console.log('PASS: offline labels, synthetic case switching, disconnected error, live health, retrieval, escaped evidence, and agent rendering. DOM only; visual QA unavailable.');

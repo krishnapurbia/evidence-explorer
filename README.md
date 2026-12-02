@@ -24,7 +24,7 @@ TypeScript client → FastAPI → bounded retrieval agent
                                   └─ OpenAI-compatible model endpoint
 ```
 
-The static website includes recorded investigations and synthetic previews. Live retrieval requires a connected Python backend; generated answers additionally require a configured model. The public frontend is deployed on GitHub Pages. Cloud backend deployment remains an operator setup step.
+The public frontend is deployed on GitHub Pages and automatically connects to the [live Python API](https://evidence-explorer-api.onrender.com). Live retrieval and deterministic invoice checks are available for the synthetic records. Generated answers additionally require a configured model; the larger knowledge collection requires its private data mount. Saved examples remain available if the live service is unavailable.
 
 ## Run locally
 
