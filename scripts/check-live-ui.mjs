@@ -38,6 +38,6 @@ assert.equal(online.$('live-output').querySelectorAll('img,script').length,0);
 assert.ok(online.$('live-output').textContent.includes('<script>bad()</script>'));
 const ask=new online.window.Event('submit',{cancelable:true});ask.submitter={value:'ask'};
 online.$('question-form').dispatchEvent(ask);await settle();
-assert.ok(online.$('live-output').textContent.includes('Live original agent'));
+assert.ok(online.$('live-output').textContent.includes('Live Evidence Explorer'));
 assert.ok(online.$('live-output').textContent.includes('4 model calls'));
 console.log('PASS: offline labels, synthetic case switching, disconnected error, live health, retrieval, escaped evidence, and agent rendering. DOM only; visual QA unavailable.');

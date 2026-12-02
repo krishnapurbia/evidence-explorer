@@ -37,7 +37,7 @@ async function connect() {
     get('connection-status').textContent = 'Checking backend availability…';
     try {
         health = await api('/api/health');
-        get('connection-status').textContent = `Backend connected · ${health.course_ready ? 'Original corpus ready' : 'Original corpus not mounted'} · ${health.model_ready ? 'Model configured' : 'Model not configured'}${health.authentication_required ? ' · Access token required' : ''}`;
+        get('connection-status').textContent = `Backend connected · ${health.course_ready ? 'Knowledge base ready' : 'Knowledge base not connected'} · ${health.model_ready ? 'Model configured' : 'Model not configured'}${health.authentication_required ? ' · Access token required' : ''}`;
         get('connection-message').textContent = 'Connected. Credentials are not written into the website or URL.';
     }
     catch {
@@ -70,7 +70,7 @@ get('connect-form').addEventListener('submit', async (event) => {
 });
 get('dataset').addEventListener('change', () => {
     const enterprise = get('dataset').value === 'enterprise';
-    get('dataset-note').textContent = enterprise ? 'Small synthetic business records. Not connected to SAP. The same original agent can query this dataset when a model is configured.' : 'The original fixed corpus and BM25 index must be mounted on the backend.';
+    get('dataset-note').textContent = enterprise ? 'Small synthetic business records. Not connected to SAP. Evidence Explorer can answer questions over these records when a model is connected.' : 'Connect an indexed document collection to search your knowledge base.';
     get('question').value = enterprise ? 'How many units were received for the purchase order linked to invoice INV-1042?' : "What subgenre of blues is associated with the performer of Rollin' Stone: The Golden Anniversary Collection?";
 });
 get('question-form').addEventListener('submit', async (event) => {
@@ -88,25 +88,25 @@ get('question-form').addEventListener('submit', async (event) => {
         if (!health)
             throw new Error('Connect a backend first. This page will not substitute a recorded answer.');
         if (dataset === 'course' && !health.course_ready)
-            throw new Error('The original corpus is not mounted on this backend. Choose the synthetic dataset or mount the course starter.');
+            throw new Error('The knowledge base is not connected. Choose the synthetic dataset or ask the operator to connect a document collection.');
         if (action === 'ask' && !health.model_ready)
             throw new Error('Model access is not configured. Search evidence works without a model API key.');
         if (action === 'search') {
             const result = await api('/api/search', { question, dataset, k: 5 });
             if (seq !== questionSequence)
                 return;
-            output.innerHTML = `<span class="pill">Live retrieval · ${esc(dataset)}</span><h3>${result.documents.length} documents retrieved</h3><p class="quiet">${result.elapsed_ms} ms · retrieval only, no generated answer</p>${sourceMarkup(result.documents) || '<p>No matching documents found. Try a more specific name or identifier.</p>'}`;
+            output.innerHTML = `<span class="pill">Live retrieval · ${esc(dataset === 'course' ? 'Knowledge base' : 'Synthetic business records')}</span><h3>${result.documents.length} documents retrieved</h3><p class="quiet">${result.elapsed_ms} ms · retrieval only, no generated answer</p>${sourceMarkup(result.documents) || '<p>No matching documents found. Try a more specific name or identifier.</p>'}`;
         }
         else {
             const result = await api('/api/ask', { question, dataset });
             if (seq !== questionSequence)
                 return;
-            output.innerHTML = `<span class="pill">Live original agent · ${esc(dataset)}</span><h3>${result.status === 'insufficient_evidence' ? 'Insufficient evidence' : esc(result.answer)}</h3><p class="quiet">${result.usage.searches} searches · ${result.usage.model_calls} model calls · ${(result.usage.elapsed_ms / 1000).toFixed(1)} s</p><p class="quiet">${esc(result.notice)}</p><h4>Cited documents</h4>${sourceMarkup(result.sources)}<h4>Actual search queries</h4>${result.search_trace.map((s, i) => `<details class="trace"><summary>Search ${i + 1}: ${esc(s.query)}</summary>${sourceMarkup(s.documents)}</details>`).join('')}`;
+            output.innerHTML = `<span class="pill">Live Evidence Explorer · ${esc(dataset === 'course' ? 'Knowledge base' : 'Synthetic business records')}</span><h3>${result.status === 'insufficient_evidence' ? 'Insufficient evidence' : esc(result.answer)}</h3><p class="quiet">${result.usage.searches} searches · ${result.usage.model_calls} model calls · ${(result.usage.elapsed_ms / 1000).toFixed(1)} s</p><p class="quiet">${esc(result.notice)}</p><h4>Cited documents</h4>${sourceMarkup(result.sources)}<h4>Actual search queries</h4>${result.search_trace.map((s, i) => `<details class="trace"><summary>Search ${i + 1}: ${esc(s.query)}</summary>${sourceMarkup(s.documents)}</details>`).join('')}`;
         }
     }
     catch (err) {
         if (seq === questionSequence)
-            output.innerHTML = `<h3>Request unavailable</h3><p class="error">${esc(err instanceof Error ? err.message : 'An unexpected error occurred')}</p><p><a href="index.html#explorer">Explore recorded assignment results</a></p>`;
+            output.innerHTML = `<h3>Request unavailable</h3><p class="error">${esc(err instanceof Error ? err.message : 'An unexpected error occurred')}</p><p><a href="index.html#explorer">Explore recorded investigations</a></p>`;
     }
     finally {
         buttons.forEach(b => b.disabled = false);

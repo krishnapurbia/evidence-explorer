@@ -12,5 +12,5 @@ for(const id of ['INV-1042','INV-1043','INV-1044']){
  const r=await fetch(base+'/api/enterprise/investigate/'+id,{method:'POST'});
  assert.equal(r.status,200);console.log(id,(await r.json()).outcome);
 }
-for(const p of ['/live.html','/live.js','/enterprise.json','/docs','/technical-report.pdf'])assert.equal((await fetch(base+p)).status,200);
+for(const p of ['/live.html','/live.js','/enterprise.json','/docs','/technical-notes.html'])assert.equal((await fetch(base+p)).status,200);
 console.log('PASS: Live Lab, compiled client, synthetic fixtures, API docs and technical report served over HTTP.');

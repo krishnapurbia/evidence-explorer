@@ -1,73 +1,70 @@
 # Evidence Explorer
 
-The COL764 Assignment 4 multi-hop question-answering agent, extended with a Python backend, TypeScript Live Lab and a clearly labeled secondary enterprise dataset. Presented by Krishna Purbia.
+**Connected knowledge. Traceable answers.**
 
-**Website:** https://krishnapurbia.github.io/evidence-explorer/
+Evidence Explorer answers questions across linked documents and exposes the retrieval path behind each result. Search a knowledge base, inspect source passages, compare retrieval strategies, and explore business-record investigations.
 
-**Live Lab:** https://krishnapurbia.github.io/evidence-explorer/live.html
+[Explore the product](https://krishnapurbia.github.io/evidence-explorer/) · [Open the Live Lab](https://krishnapurbia.github.io/evidence-explorer/live.html)
 
-## Live backend and project continuity
+## Capabilities
 
-`backend/agent.py` matches the final V69 implementation except for its exception import. The original submission is untouched. The web tool layer provides live corpus retrieval and an HTTPS OpenAI-compatible model adapter. Original course data and its fixed index are loaded from a private `ASSIGNMENT_STARTER` mount; they are not republished.
+- Multi-hop question answering: resolve an intermediate entity, retrieve again, and produce a concise answer with selected citations.
+- Inspectable evidence: expand source records and follow actual search queries.
+- Python API: document retrieval, model-backed answers, validated inputs, request budgets and redacted provider errors.
+- TypeScript client: connect a backend, select a dataset, and investigate new questions.
+- Business-record examples: trace invoices through purchase orders, goods receipts and a matching policy using clearly labeled synthetic data.
+- Evaluation: compare single-search and iterative retrieval using recorded development results.
 
-The secondary dataset demonstrates invoice → purchase order → goods receipt → matching policy. It contains synthetic records and a separate small search index. The invoice check is deterministic, not an AI diagnosis or a SAP integration. The same V69 agent can query these text records when independent model access is configured.
+## Architecture
 
-The backend is implemented and tested locally. Public GitHub Pages serves the interface and recorded previews; a cloud backend and model access still need configuration for public live questions.
-
-Use Python 3.13 and your configured environment:
-
-```sh
-pip install -r requirements.txt
-uvicorn backend.main:app --env-file .env --host 127.0.0.1 --port 8000 --workers 1
+```text
+TypeScript client → FastAPI → bounded retrieval agent
+                                  ├─ BM25 knowledge index
+                                  ├─ Synthetic business records
+                                  └─ OpenAI-compatible model endpoint
 ```
 
-Copy `.env.example` to `.env` first. Blank model settings still permit synthetic API checks and search. Open http://127.0.0.1:8000/live.html; API docs are at `/docs`. See [RUNBOOK.md](RUNBOOK.md) for model configuration, the original corpus mount, Docker/Render deployment and a demo script. Course credentials are not reused automatically.
-
-```sh
-python -m unittest backend.test_api -v
-npm ci
-npm run build
-node scripts/check-live-ui.mjs
-```
-
-Model transport is stubbed in integration tests to verify wiring, not model accuracy. Limits are single-process and in memory; the runbook explains their production limitations.
+The static website includes recorded investigations and synthetic previews. Live retrieval requires a connected Python backend; generated answers additionally require a configured model. The public frontend is deployed on GitHub Pages. Cloud backend deployment remains an operator setup step.
 
 ## Run locally
 
-Requires Node.js 20 or newer. No dependencies or API keys required.
+Use Python 3.13 and Node.js 20 or newer. In your Python environment:
 
 ```sh
-npm start
+pip install -r requirements.txt
 ```
 
-Open http://127.0.0.1:4173. Run `npm run check` to validate the exported examples and assets.
+Copy `.env.example` to `.env`, then start the service:
 
-For interaction checks, run `npm ci` and `node scripts/check-ui.mjs`. These validate the rendered DOM and interactions; they do not replace visual browser QA.
+```sh
+uvicorn backend.main:app --env-file .env --host 127.0.0.1 --port 8000 --workers 1
+```
 
-## What works
+Open http://127.0.0.1:8000/live.html. Interactive API documentation is at `/docs`. Synthetic search and deterministic invoice checks need no model credentials. Set `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` for model-backed questions. Set `CORPUS_STARTER` to a compatible private knowledge-base toolkit containing `a4/`, `data/corpus.jsonl` and `data/bm25/` to enable the larger knowledge collection.
 
-- Six searchable recorded development examples
-- Actual retrieval queries and ranked document titles
-- Agent-selected citations linked to current Wikipedia pages
-- Per-example baseline comparison and aggregate evaluation
-- Responsive interface, keyboard-accessible tabs, downloadable technical report
-- TypeScript Live Lab with backend connection settings, live retrieval and model answers
-- Three labeled synthetic invoice cases, including missing evidence
+To serve just the static website, run `npm start` and open http://127.0.0.1:4173.
 
-## Evaluation and limitations
+## Develop and validate
 
-The final-code official entry 279 scored S=0.552436 on 300 public-development questions, all completed. Local V69 cached replay S=0.555369 is a separate observation, not a fresh run. The local baseline scored S=0.207747, with 39 failures retained in the 300-question aggregate. These measurements differ in run mode and do not establish hidden-test performance or causal gains.
+```sh
+npm ci
+npm run build
+npm run check
+npm run check:ui
+node scripts/check-live-ui.mjs
+python -m unittest backend.test_api -v
+```
 
-Examples are selected successful cases. Queries and ranked titles come from the V63 cached trajectory source reused for the V69 output replay. No fresh runtime or latency is claimed. Source pages may differ from the course corpus snapshot. Full corpus, model prompts, private configuration, and credentials are excluded.
+API tests cover retrieval, input validation, authentication, CORS, budgets, provider errors and agent integration. Model transport is stubbed in integration tests; these checks do not measure model accuracy. DOM checks exercise interface behavior without claiming visual browser verification.
 
-## Hosting
+## Deploy
 
-The `docs/` directory is a dependency-free static site suitable for GitHub Pages. Configure Pages to deploy from the `main` branch and `/docs` directory. All asset paths are relative, so project-subpath hosting works.
+The repository includes a Dockerfile, a Render blueprint and a [deployment runbook](RUNBOOK.md). Model credentials belong in server environment variables. The Live Lab accepts a backend URL and an optional session access token; no model keys are embedded in the frontend.
 
-GitHub Pages cannot execute Python. Deploy the included backend separately, using your own model credentials and permitted data. A Dockerfile and Render blueprint are included. In the Live Lab, configure the API URL through connection settings. Saved previews are never labeled as live responses.
+## Data and evaluation
 
-`scripts/prepare.mjs` is a one-time export utility requiring the original private assignment workspace; normal operation and validation do not need that workspace.
+Recorded examples were selected for successful answers and include actual search queries, document titles and citations. The evaluation table distinguishes a fresh baseline from a cached iterative replay. It does not establish current live-model accuracy, latency, or customer outcomes. Read the [architecture and evaluation notes](https://krishnapurbia.github.io/evidence-explorer/technical-notes.html) for details.
 
-## Provenance
+Business records and matching rules are synthetic; there is no SAP integration. Full corpus contents, model prompts and credentials are excluded from the public demo export. Source links can differ from the indexed snapshots.
 
-Codex authored the assignment implementation and local workflow as disclosed in the original materials, and assisted with the website. The technical report is included unchanged. The website does not claim unaided authorship. Demonstration data contains only questions, answers, search queries, document identifiers/titles, and aggregate metrics. Source links are provided for attribution and inspection.
+Built by Krishna Purbia with Codex-assisted implementation and tooling.

@@ -20,5 +20,4 @@ const examples=selected.map(id=>{
 const metrics=JSON.parse(fs.readFileSync(path.join(root,'ass4/starter/runs/v69_infobox_cached/metrics.json'),'utf8'));
 const bm=JSON.parse(fs.readFileSync(path.join(root,'ass4/starter/runs/baseline_full/metrics.json'),'utf8'));
 fs.writeFileSync(path.join(out,'data.json'),JSON.stringify({examples,metrics,baselineMetrics:bm},null,2));
-fs.copyFileSync(path.join(root,'ass4/final submisson/report.pdf'),path.join(out,'technical-report.pdf'));
 console.log(`Prepared ${examples.length} recorded examples; only titles, queries and outputs exported. Corpus and prompts excluded.`);
